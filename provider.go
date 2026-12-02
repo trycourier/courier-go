@@ -95,8 +95,12 @@ func (r *ProviderService) List(ctx context.Context, query ProviderListParams, op
 	return res, err
 }
 
-// Deletes a provider configuration, which fails while routing strategies or
-// templates still reference it. Update those references first.
+// Deletes a provider configuration. A template that uses the provider directly
+// blocks the delete with a 409. Routing strategies that name the provider block it
+// only in a production environment. In any other environment the delete goes ahead
+// and updates those strategies: the provider is removed from each one, and a
+// strategy left with no providers is unlinked from every template that uses it and
+// then archived. To keep a strategy, change it before deleting the provider.
 func (r *ProviderService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
