@@ -70,7 +70,7 @@ func TestJourneyTemplateNewWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestJourneyTemplateGet(t *testing.T) {
+func TestJourneyTemplateGetWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -88,6 +88,7 @@ func TestJourneyTemplateGet(t *testing.T) {
 		"x",
 		courier.JourneyTemplateGetParams{
 			TemplateID: "x",
+			Version:    courier.String("version"),
 		},
 	)
 	if err != nil {

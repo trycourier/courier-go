@@ -97,8 +97,9 @@ func (r *NotificationService) List(ctx context.Context, query NotificationListPa
 	return res, err
 }
 
-// Archives a notification template, preventing new sends from referencing it. The
-// template stays retrievable for its version history.
+// Archives a notification template, preventing new sends from referencing it. An
+// archived template can't be retrieved afterwards: `GET /notifications/{id}`
+// returns 404.
 func (r *NotificationService) Archive(ctx context.Context, id string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

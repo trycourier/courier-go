@@ -41,8 +41,8 @@ func NewUserPreferenceService(opts ...option.RequestOption) (r UserPreferenceSer
 	return
 }
 
-// Returns a user's preference overrides with paging, one entry per subscription
-// topic they have set a choice for.
+// Returns every subscription topic for a user, with paging: the user's own choice
+// where they have set one, and the topic's default otherwise.
 func (r *UserPreferenceService) Get(ctx context.Context, userID string, query UserPreferenceGetParams, opts ...option.RequestOption) (res *UserPreferenceGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if userID == "" {

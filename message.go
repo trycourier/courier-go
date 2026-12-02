@@ -396,8 +396,7 @@ type MessageListParams struct {
 	// A unique identifier representing the notification that was used to send the
 	// event.
 	Notification param.Opt[string] `query:"notification,omitzero" json:"-"`
-	// A unique identifier representing the recipient associated with the requested
-	// profile.
+	// The recipient's user id or email address. Matches either.
 	Recipient param.Opt[string] `query:"recipient,omitzero" json:"-"`
 	// A comma delimited list of 'tags'. Messages will be returned if they match any of
 	// the tags passed in.
