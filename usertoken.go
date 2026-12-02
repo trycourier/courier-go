@@ -105,9 +105,10 @@ func (r *UserTokenService) Delete(ctx context.Context, token string, body UserTo
 	return err
 }
 
-// Registers several device tokens for a user in one call, overwriting any stored
-// token with a matching value.
-func (r *UserTokenService) AddMultiple(ctx context.Context, userID string, opts ...option.RequestOption) (err error) {
+// Replaces a user's device tokens with the list you send. Every stored token that
+// isn't in the list is deleted. To add or update one token and keep the rest, use
+// `PUT /users/{user_id}/tokens/{token}`.
+func (r *UserTokenService) AddMultiple(ctx context.Context, userID string, body UserTokenAddMultipleParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
 	if userID == "" {
@@ -115,7 +116,7 @@ func (r *UserTokenService) AddMultiple(ctx context.Context, userID string, opts 
 		return err
 	}
 	path := fmt.Sprintf("users/%s/tokens", userID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, nil, nil, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, nil, opts...)
 	return err
 }
 
@@ -172,6 +173,15 @@ type UserToken struct {
 func (r UserToken) RawJSON() string { return r.JSON.raw }
 func (r *UserToken) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this UserToken to a UserTokenParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// UserTokenParam.Overrides()
+func (r UserToken) ToParam() UserTokenParam {
+	return param.Override[UserTokenParam](json.RawMessage(r.RawJSON()))
 }
 
 type UserTokenProviderKey string
@@ -276,6 +286,107 @@ type UserTokenTracking struct {
 // Returns the unmodified JSON received from the API
 func (r UserTokenTracking) RawJSON() string { return r.JSON.raw }
 func (r *UserTokenTracking) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Token, ProviderKey are required.
+type UserTokenParam struct {
+	// Full body of the token. Must match token in URL path parameter.
+	Token string `json:"token" api:"required"`
+	// Any of "firebase-fcm", "apn", "expo", "onesignal".
+	ProviderKey UserTokenProviderKey `json:"provider_key,omitzero" api:"required"`
+	// Information about the device the token came from.
+	Device UserTokenDeviceParam `json:"device,omitzero"`
+	// When the token expires. Accepts a date, or the boolean `false` to disable
+	// expiration entirely. ISO 8601 is recommended (for example
+	// `2026-10-25T00:00:00.000Z`). A value that cannot be parsed as a date is
+	// rejected; it is not treated as "no expiration" and does not fall back to the
+	// default. `true` is not a supported value. Omit the field to use the default,
+	// which expires a token that has not been re-registered for 60 days.
+	ExpiryDate UserTokenExpiryDateUnionParam `json:"expiry_date,omitzero"`
+	// Tracking information about the device the token came from.
+	Tracking UserTokenTrackingParam `json:"tracking,omitzero"`
+	// Properties about the token.
+	Properties any `json:"properties,omitzero"`
+	paramObj
+}
+
+func (r UserTokenParam) MarshalJSON() (data []byte, err error) {
+	type shadow UserTokenParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UserTokenParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Information about the device the token came from.
+type UserTokenDeviceParam struct {
+	// Id of the advertising identifier
+	AdID param.Opt[string] `json:"ad_id,omitzero"`
+	// Id of the application the token is used for
+	AppID param.Opt[string] `json:"app_id,omitzero"`
+	// Id of the device the token is associated with
+	DeviceID param.Opt[string] `json:"device_id,omitzero"`
+	// The device manufacturer
+	Manufacturer param.Opt[string] `json:"manufacturer,omitzero"`
+	// The device model
+	Model param.Opt[string] `json:"model,omitzero"`
+	// The device platform i.e. android, ios, web
+	Platform param.Opt[string] `json:"platform,omitzero"`
+	paramObj
+}
+
+func (r UserTokenDeviceParam) MarshalJSON() (data []byte, err error) {
+	type shadow UserTokenDeviceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UserTokenDeviceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type UserTokenExpiryDateUnionParam struct {
+	OfString param.Opt[string] `json:",omitzero,inline"`
+	OfBool   param.Opt[bool]   `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u UserTokenExpiryDateUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfBool)
+}
+func (u *UserTokenExpiryDateUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *UserTokenExpiryDateUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfBool) {
+		return &u.OfBool.Value
+	}
+	return nil
+}
+
+// Tracking information about the device the token came from.
+type UserTokenTrackingParam struct {
+	// The IP address of the device
+	IP param.Opt[string] `json:"ip,omitzero"`
+	// The latitude of the device
+	Lat param.Opt[string] `json:"lat,omitzero"`
+	// The longitude of the device
+	Long param.Opt[string] `json:"long,omitzero"`
+	// The operating system version
+	OsVersion param.Opt[string] `json:"os_version,omitzero"`
+	paramObj
+}
+
+func (r UserTokenTrackingParam) MarshalJSON() (data []byte, err error) {
+	type shadow UserTokenTrackingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UserTokenTrackingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -388,6 +499,20 @@ func (u *UserTokenUpdateParamsPatchValueUnion) asAny() any {
 type UserTokenDeleteParams struct {
 	UserID string `path:"user_id" api:"required" json:"-"`
 	paramObj
+}
+
+type UserTokenAddMultipleParams struct {
+	// Every device token the user should have after this call.
+	Tokens []UserTokenParam `json:"tokens,omitzero" api:"required"`
+	paramObj
+}
+
+func (r UserTokenAddMultipleParams) MarshalJSON() (data []byte, err error) {
+	type shadow UserTokenAddMultipleParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UserTokenAddMultipleParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 type UserTokenAddSingleParams struct {

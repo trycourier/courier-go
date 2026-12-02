@@ -768,10 +768,31 @@ func (r *NotificationLocalePutRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// One element's translated fields. Send the element's `id` and only the fields its
+// type localizes, never `type` or other structural fields, which the default
+// content already sets. A text element localizes `content` and `elements`. An
+// action localizes `content` and `href`. An image localizes `href` and `src`. A
+// meta element localizes `title`. A channel localizes `elements` and `raw`. Quote
+// and html elements localize `content`. Columns, column and list elements localize
+// `elements`. A list item localizes `content` and `elements`. Group, divider,
+// jsonnet, partial and comment elements can't be localized.
+//
 // The property ID is required.
 type NotificationLocalePutRequestElementParam struct {
 	// Target element ID.
-	ID          string         `json:"id" api:"required"`
+	ID string `json:"id" api:"required"`
+	// Localized text.
+	Content param.Opt[string] `json:"content,omitzero"`
+	// Localized link.
+	Href param.Opt[string] `json:"href,omitzero"`
+	// Localized image source.
+	Src param.Opt[string] `json:"src,omitzero"`
+	// Localized title, for a meta element.
+	Title param.Opt[string] `json:"title,omitzero"`
+	// Localized child elements.
+	Elements []map[string]any `json:"elements,omitzero"`
+	// Localized raw channel content.
+	Raw         map[string]any `json:"raw,omitzero"`
 	ExtraFields map[string]any `json:"-"`
 	paramObj
 }

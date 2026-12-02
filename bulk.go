@@ -56,13 +56,12 @@ func (r *BulkService) AddUsers(ctx context.Context, jobID string, body BulkAddUs
 	return err
 }
 
-// Creates a new bulk job for sending messages to multiple recipients.
-//
-// **Required**: `message.event` (event ID or notification ID)
-//
-// **Optional (V2 format)**: `message.template` (notification ID) or
-// `message.content` (Elemental content) can be provided to override the
-// notification associated with the event.
+// Creates a bulk job that sends one message to many users.
+// `{"message": {"event": "..."}}` sends the template an event maps to, to each
+// user's `recipient`. To send a send-style message to each user's `to` instead,
+// add `message.message` with a `template` or `content`: the job then ignores
+// `message.event`, which is still required. Add users with `POST /bulk/{job_id}`,
+// then start the job with `POST /bulk/{job_id}/run`.
 func (r *BulkService) NewJob(ctx context.Context, body BulkNewJobParams, opts ...option.RequestOption) (res *BulkNewJobResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "bulk"
@@ -112,25 +111,30 @@ func (r *BulkService) RunJob(ctx context.Context, jobID string, opts ...option.R
 	return err
 }
 
-// Bulk message definition. Supports two formats:
-//
-//   - V1 format: Requires `event` field (event ID or notification ID)
-//   - V2 format: Optionally use `template` (notification ID) or `content` (Elemental
-//     content) in addition to `event`
+// The message every user in the job gets. By default the job sends the template
+// that `event` maps to, to each user's `recipient`. Set `message` instead to send
+// a send-style message (a `template` or `content`) to each user's `to`. `event` is
+// still required then, but ignored.
 type InboundBulkMessage struct {
-	// Event ID or Notification ID (required). Can be either a Notification ID (e.g.,
-	// "FRH3QXM9E34W4RKP7MRC8NZ1T8V8") or a custom Event ID (e.g., "welcome-email")
-	// mapped to a notification.
+	// An event ID mapped to a template (for example `welcome-email`), or a template
+	// ID. Ignored when `message` is set.
 	Event string `json:"event" api:"required"`
 	Brand string `json:"brand" api:"nullable"`
-	// Elemental content (optional, for V2 format). When provided, this will be used
-	// instead of the notification associated with the `event` field.
-	Content  InboundBulkMessageContentUnion `json:"content" api:"nullable"`
-	Data     map[string]any                 `json:"data" api:"nullable"`
-	Locale   map[string]map[string]any      `json:"locale" api:"nullable"`
-	Override map[string]any                 `json:"override" api:"nullable"`
-	// Notification ID or template ID (optional, for V2 format). When provided, this
-	// will be used instead of the notification associated with the `event` field.
+	// Ignored. To send Elemental content, put it in `message.content` instead of
+	// setting `event`.
+	//
+	// Deprecated: deprecated
+	Content InboundBulkMessageContentUnion `json:"content" api:"nullable"`
+	Data    map[string]any                 `json:"data" api:"nullable"`
+	Locale  map[string]map[string]any      `json:"locale" api:"nullable"`
+	// A send-style message to send to each user's `to`. When set, the job sends this
+	// and ignores `event`.
+	Message  InboundBulkMessageMessage `json:"message"`
+	Override map[string]any            `json:"override" api:"nullable"`
+	// Ignored. To send a template, put it in `message.template` instead of setting
+	// `event`.
+	//
+	// Deprecated: deprecated
 	Template string `json:"template" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -139,6 +143,7 @@ type InboundBulkMessage struct {
 		Content     respjson.Field
 		Data        respjson.Field
 		Locale      respjson.Field
+		Message     respjson.Field
 		Override    respjson.Field
 		Template    respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -203,28 +208,132 @@ func (r *InboundBulkMessageContentUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Bulk message definition. Supports two formats:
+// A send-style message to send to each user's `to`. When set, the job sends this
+// and ignores `event`.
+type InboundBulkMessageMessage struct {
+	BrandID  string                 `json:"brand_id"`
+	Channels shared.MessageChannels `json:"channels"`
+	// Elemental content to send instead of a template.
+	Content InboundBulkMessageMessageContentUnion `json:"content"`
+	// Data for every user, merged with each user's own `data`.
+	Data      map[string]any                    `json:"data"`
+	Metadata  InboundBulkMessageMessageMetadata `json:"metadata"`
+	Providers shared.MessageProviders           `json:"providers"`
+	Routing   shared.MessageRouting             `json:"routing"`
+	// Template ID or alias to send.
+	Template string `json:"template"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BrandID     respjson.Field
+		Channels    respjson.Field
+		Content     respjson.Field
+		Data        respjson.Field
+		Metadata    respjson.Field
+		Providers   respjson.Field
+		Routing     respjson.Field
+		Template    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InboundBulkMessageMessage) RawJSON() string { return r.JSON.raw }
+func (r *InboundBulkMessageMessage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// InboundBulkMessageMessageContentUnion contains all possible properties and
+// values from [shared.ElementalContentSugar], [shared.ElementalContent].
 //
-//   - V1 format: Requires `event` field (event ID or notification ID)
-//   - V2 format: Optionally use `template` (notification ID) or `content` (Elemental
-//     content) in addition to `event`
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type InboundBulkMessageMessageContentUnion struct {
+	// This field is from variant [shared.ElementalContentSugar].
+	Body string `json:"body"`
+	// This field is from variant [shared.ElementalContentSugar].
+	Title string `json:"title"`
+	// This field is from variant [shared.ElementalContent].
+	Elements []shared.ElementalNodeUnion `json:"elements"`
+	// This field is from variant [shared.ElementalContent].
+	Version string `json:"version"`
+	// This field is from variant [shared.ElementalContent].
+	Scope shared.ElementalContentScope `json:"scope"`
+	JSON  struct {
+		Body     respjson.Field
+		Title    respjson.Field
+		Elements respjson.Field
+		Version  respjson.Field
+		Scope    respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u InboundBulkMessageMessageContentUnion) AsElementalContentSugar() (v shared.ElementalContentSugar) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u InboundBulkMessageMessageContentUnion) AsElementalContent() (v shared.ElementalContent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u InboundBulkMessageMessageContentUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *InboundBulkMessageMessageContentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type InboundBulkMessageMessageMetadata struct {
+	Event   string     `json:"event" api:"nullable"`
+	Tags    []string   `json:"tags" api:"nullable"`
+	TraceID string     `json:"trace_id" api:"nullable"`
+	Utm     shared.Utm `json:"utm" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Event       respjson.Field
+		Tags        respjson.Field
+		TraceID     respjson.Field
+		Utm         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InboundBulkMessageMessageMetadata) RawJSON() string { return r.JSON.raw }
+func (r *InboundBulkMessageMessageMetadata) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The message every user in the job gets. By default the job sends the template
+// that `event` maps to, to each user's `recipient`. Set `message` instead to send
+// a send-style message (a `template` or `content`) to each user's `to`. `event` is
+// still required then, but ignored.
 //
 // The property Event is required.
 type InboundBulkMessageParam struct {
-	// Event ID or Notification ID (required). Can be either a Notification ID (e.g.,
-	// "FRH3QXM9E34W4RKP7MRC8NZ1T8V8") or a custom Event ID (e.g., "welcome-email")
-	// mapped to a notification.
+	// An event ID mapped to a template (for example `welcome-email`), or a template
+	// ID. Ignored when `message` is set.
 	Event string            `json:"event" api:"required"`
 	Brand param.Opt[string] `json:"brand,omitzero"`
-	// Notification ID or template ID (optional, for V2 format). When provided, this
-	// will be used instead of the notification associated with the `event` field.
+	// Ignored. To send a template, put it in `message.template` instead of setting
+	// `event`.
+	//
+	// Deprecated: deprecated
 	Template param.Opt[string] `json:"template,omitzero"`
-	// Elemental content (optional, for V2 format). When provided, this will be used
-	// instead of the notification associated with the `event` field.
+	// Ignored. To send Elemental content, put it in `message.content` instead of
+	// setting `event`.
+	//
+	// Deprecated: deprecated
 	Content  InboundBulkMessageContentUnionParam `json:"content,omitzero"`
 	Data     map[string]any                      `json:"data,omitzero"`
 	Locale   map[string]map[string]any           `json:"locale,omitzero"`
 	Override map[string]any                      `json:"override,omitzero"`
+	// A send-style message to send to each user's `to`. When set, the job sends this
+	// and ignores `event`.
+	Message InboundBulkMessageMessageParam `json:"message,omitzero"`
 	paramObj
 }
 
@@ -261,6 +370,72 @@ func (u *InboundBulkMessageContentUnionParam) asAny() any {
 	return nil
 }
 
+// A send-style message to send to each user's `to`. When set, the job sends this
+// and ignores `event`.
+type InboundBulkMessageMessageParam struct {
+	BrandID param.Opt[string] `json:"brand_id,omitzero"`
+	// Template ID or alias to send.
+	Template param.Opt[string]           `json:"template,omitzero"`
+	Channels shared.MessageChannelsParam `json:"channels,omitzero"`
+	// Elemental content to send instead of a template.
+	Content InboundBulkMessageMessageContentUnionParam `json:"content,omitzero"`
+	// Data for every user, merged with each user's own `data`.
+	Data      map[string]any                         `json:"data,omitzero"`
+	Metadata  InboundBulkMessageMessageMetadataParam `json:"metadata,omitzero"`
+	Providers shared.MessageProvidersParam           `json:"providers,omitzero"`
+	Routing   shared.MessageRoutingParam             `json:"routing,omitzero"`
+	paramObj
+}
+
+func (r InboundBulkMessageMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow InboundBulkMessageMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *InboundBulkMessageMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type InboundBulkMessageMessageContentUnionParam struct {
+	OfElementalContentSugar *shared.ElementalContentSugarParam `json:",omitzero,inline"`
+	OfElementalContent      *shared.ElementalContentParam      `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u InboundBulkMessageMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfElementalContentSugar, u.OfElementalContent)
+}
+func (u *InboundBulkMessageMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *InboundBulkMessageMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfElementalContentSugar) {
+		return u.OfElementalContentSugar
+	} else if !param.IsOmitted(u.OfElementalContent) {
+		return u.OfElementalContent
+	}
+	return nil
+}
+
+type InboundBulkMessageMessageMetadataParam struct {
+	Event   param.Opt[string] `json:"event,omitzero"`
+	TraceID param.Opt[string] `json:"trace_id,omitzero"`
+	Tags    []string          `json:"tags,omitzero"`
+	Utm     shared.UtmParam   `json:"utm,omitzero"`
+	paramObj
+}
+
+func (r InboundBulkMessageMessageMetadataParam) MarshalJSON() (data []byte, err error) {
+	type shadow InboundBulkMessageMessageMetadataParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *InboundBulkMessageMessageMetadataParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type InboundBulkMessageUser struct {
 	// User-specific data that will be merged with message.data
 	Data        any                         `json:"data"`
@@ -269,11 +444,11 @@ type InboundBulkMessageUser struct {
 	// for provider routing to determine if the message can be delivered. The email
 	// address should be provided here rather than in `to.email`.
 	Profile map[string]any `json:"profile" api:"nullable"`
-	// User ID (legacy field, use profile or to.user_id instead)
+	// The user's ID. With `message.event`, this is who the message goes to. With
+	// `message.message`, the message goes to `to`.
 	Recipient string `json:"recipient" api:"nullable"`
-	// Optional recipient information. Note: For email provider routing, use
-	// `profile.email` instead of `to.email`. The `to` field is primarily used for
-	// recipient identification and data merging.
+	// Who the message goes to with `message.message`. For email routing, put the
+	// address in `profile.email`, not `to.email`.
 	To shared.UserRecipient `json:"to" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -303,7 +478,8 @@ func (r InboundBulkMessageUser) ToParam() InboundBulkMessageUserParam {
 }
 
 type InboundBulkMessageUserParam struct {
-	// User ID (legacy field, use profile or to.user_id instead)
+	// The user's ID. With `message.event`, this is who the message goes to. With
+	// `message.message`, the message goes to `to`.
 	Recipient param.Opt[string] `json:"recipient,omitzero"`
 	// User profile information. For email-based bulk jobs, `profile.email` is required
 	// for provider routing to determine if the message can be delivered. The email
@@ -312,9 +488,8 @@ type InboundBulkMessageUserParam struct {
 	// User-specific data that will be merged with message.data
 	Data        any                              `json:"data,omitzero"`
 	Preferences shared.RecipientPreferencesParam `json:"preferences,omitzero"`
-	// Optional recipient information. Note: For email provider routing, use
-	// `profile.email` instead of `to.email`. The `to` field is primarily used for
-	// recipient identification and data merging.
+	// Who the message goes to with `message.message`. For email routing, put the
+	// address in `profile.email`, not `to.email`.
 	To shared.UserRecipientParam `json:"to,omitzero"`
 	paramObj
 }
@@ -398,11 +573,10 @@ func (r *BulkGetJobResponse) UnmarshalJSON(data []byte) error {
 }
 
 type BulkGetJobResponseJob struct {
-	// Bulk message definition. Supports two formats:
-	//
-	//   - V1 format: Requires `event` field (event ID or notification ID)
-	//   - V2 format: Optionally use `template` (notification ID) or `content` (Elemental
-	//     content) in addition to `event`
+	// The message every user in the job gets. By default the job sends the template
+	// that `event` maps to, to each user's `recipient`. Set `message` instead to send
+	// a send-style message (a `template` or `content`) to each user's `to`. `event` is
+	// still required then, but ignored.
 	Definition InboundBulkMessage `json:"definition" api:"required"`
 	Enqueued   int64              `json:"enqueued" api:"required"`
 	Failures   int64              `json:"failures" api:"required"`
@@ -441,11 +615,10 @@ func (r *BulkAddUsersParams) UnmarshalJSON(data []byte) error {
 }
 
 type BulkNewJobParams struct {
-	// Bulk message definition. Supports two formats:
-	//
-	//   - V1 format: Requires `event` field (event ID or notification ID)
-	//   - V2 format: Optionally use `template` (notification ID) or `content` (Elemental
-	//     content) in addition to `event`
+	// The message every user in the job gets. By default the job sends the template
+	// that `event` maps to, to each user's `recipient`. Set `message` instead to send
+	// a send-style message (a `template` or `content`) to each user's `to`. `event` is
+	// still required then, but ignored.
 	Message InboundBulkMessageParam `json:"message,omitzero" api:"required"`
 	paramObj
 }
