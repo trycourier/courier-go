@@ -41,6 +41,7 @@ func NewTranslationService(opts ...option.RequestOption) (r TranslationService) 
 // localized notification content.
 func (r *TranslationService) Get(ctx context.Context, locale string, query TranslationGetParams, opts ...option.RequestOption) (res *string, err error) {
 	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "text/plain")}, opts...)
 	if query.Domain == "" {
 		err = errors.New("missing required domain parameter")
 		return nil, err

@@ -285,9 +285,29 @@ func TestJourneyTemplatePutLocaleWithOptionalParams(t *testing.T) {
 			NotificationID: "x",
 			NotificationLocalePutRequest: courier.NotificationLocalePutRequestParam{
 				Elements: []courier.NotificationLocalePutRequestElementParam{{
-					ID: "elem_1",
+					ID:      "elem_1",
+					Content: courier.String("Hola {{data.name}}."),
+					Elements: []map[string]any{{
+						"foo": "bar",
+					}},
+					Href: courier.String("href"),
+					Raw: map[string]any{
+						"foo": "bar",
+					},
+					Src:   courier.String("src"),
+					Title: courier.String("title"),
 				}, {
-					ID: "elem_2",
+					ID:      "elem_2",
+					Content: courier.String("content"),
+					Elements: []map[string]any{{
+						"foo": "bar",
+					}},
+					Href: courier.String("href"),
+					Raw: map[string]any{
+						"foo": "bar",
+					},
+					Src:   courier.String("src"),
+					Title: courier.String("Bienvenido!"),
 				}},
 				State: courier.NotificationTemplateStateDraft,
 			},

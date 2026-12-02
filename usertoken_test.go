@@ -143,7 +143,34 @@ func TestUserTokenAddMultiple(t *testing.T) {
 		option.WithBaseURL(baseURL),
 		option.WithAPIKey("My API Key"),
 	)
-	err := client.Users.Tokens.AddMultiple(context.TODO(), "user_id")
+	err := client.Users.Tokens.AddMultiple(
+		context.TODO(),
+		"user_id",
+		courier.UserTokenAddMultipleParams{
+			Tokens: []courier.UserTokenParam{{
+				Token:       "token",
+				ProviderKey: courier.UserTokenProviderKeyFirebaseFcm,
+				Device: courier.UserTokenDeviceParam{
+					AdID:         courier.String("ad_id"),
+					AppID:        courier.String("app_id"),
+					DeviceID:     courier.String("device_id"),
+					Manufacturer: courier.String("manufacturer"),
+					Model:        courier.String("model"),
+					Platform:     courier.String("platform"),
+				},
+				ExpiryDate: courier.UserTokenExpiryDateUnionParam{
+					OfString: courier.String("string"),
+				},
+				Properties: map[string]any{},
+				Tracking: courier.UserTokenTrackingParam{
+					IP:        courier.String("ip"),
+					Lat:       courier.String("lat"),
+					Long:      courier.String("long"),
+					OsVersion: courier.String("os_version"),
+				},
+			}},
+		},
+	)
 	if err != nil {
 		var apierr *courier.Error
 		if errors.As(err, &apierr) {

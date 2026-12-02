@@ -152,6 +152,79 @@ func TestBulkNewJobWithOptionalParams(t *testing.T) {
 					"foo": "bar",
 				},
 			},
+			Message: courier.InboundBulkMessageMessageParam{
+				BrandID: courier.String("brand_id"),
+				Channels: shared.MessageChannelsParam{
+					"foo": shared.ChannelParam{
+						BrandID: courier.String("brand_id"),
+						If:      courier.String("if"),
+						Metadata: shared.ChannelMetadataParam{
+							Utm: shared.UtmParam{
+								Campaign: courier.String("campaign"),
+								Content:  courier.String("content"),
+								Medium:   courier.String("medium"),
+								Source:   courier.String("source"),
+								Term:     courier.String("term"),
+							},
+						},
+						Override: map[string]any{
+							"foo": "bar",
+						},
+						Providers:     []string{"string"},
+						RoutingMethod: shared.ChannelRoutingMethodAll,
+						Timeouts: shared.TimeoutsParam{
+							Channel:  courier.Int(0),
+							Provider: courier.Int(0),
+						},
+					},
+				},
+				Content: courier.InboundBulkMessageMessageContentUnionParam{
+					OfElementalContentSugar: &shared.ElementalContentSugarParam{
+						Body:  "body",
+						Title: "title",
+					},
+				},
+				Data: map[string]any{
+					"foo": "bar",
+				},
+				Metadata: courier.InboundBulkMessageMessageMetadataParam{
+					Event:   courier.String("event"),
+					Tags:    []string{"string"},
+					TraceID: courier.String("trace_id"),
+					Utm: shared.UtmParam{
+						Campaign: courier.String("campaign"),
+						Content:  courier.String("content"),
+						Medium:   courier.String("medium"),
+						Source:   courier.String("source"),
+						Term:     courier.String("term"),
+					},
+				},
+				Providers: shared.MessageProvidersParam{
+					"foo": shared.MessageProvidersTypeParam{
+						If: courier.String("if"),
+						Metadata: shared.MetadataParam{
+							Utm: shared.UtmParam{
+								Campaign: courier.String("campaign"),
+								Content:  courier.String("content"),
+								Medium:   courier.String("medium"),
+								Source:   courier.String("source"),
+								Term:     courier.String("term"),
+							},
+						},
+						Override: map[string]any{
+							"foo": "bar",
+						},
+						Timeouts: courier.Int(0),
+					},
+				},
+				Routing: shared.MessageRoutingParam{
+					Channels: []shared.MessageRoutingChannelUnionParam{{
+						OfString: courier.String("string"),
+					}},
+					Method: shared.MessageRoutingMethodAll,
+				},
+				Template: courier.String("template"),
+			},
 			Override: map[string]any{
 				"foo": "bar",
 			},
