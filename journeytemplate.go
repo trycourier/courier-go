@@ -67,10 +67,11 @@ func (r *JourneyTemplateService) New(ctx context.Context, templateID string, par
 }
 
 // Returns a journey's own notification template with its name, brand, subscription
-// topic, and content. Defaults to the published version.
-func (r *JourneyTemplateService) Get(ctx context.Context, notificationID string, query JourneyTemplateGetParams, opts ...option.RequestOption) (res *JourneyTemplateGetResponse, err error) {
+// topic, and content. Defaults to the published version. Pass `version: draft` for
+// a template that was never published.
+func (r *JourneyTemplateService) Get(ctx context.Context, notificationID string, params JourneyTemplateGetParams, opts ...option.RequestOption) (res *JourneyTemplateGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	if query.TemplateID == "" {
+	if params.TemplateID == "" {
 		err = errors.New("missing required templateId parameter")
 		return nil, err
 	}
@@ -78,8 +79,8 @@ func (r *JourneyTemplateService) Get(ctx context.Context, notificationID string,
 		err = errors.New("missing required notificationId parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("journeys/%s/templates/%s", query.TemplateID, notificationID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	path := fmt.Sprintf("journeys/%s/templates/%s", params.TemplateID, notificationID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, params, &res, opts...)
 	return res, err
 }
 
@@ -244,7 +245,20 @@ func (r *JourneyTemplateNewParams) UnmarshalJSON(data []byte) error {
 
 type JourneyTemplateGetParams struct {
 	TemplateID string `path:"templateId" api:"required" json:"-"`
+	// Version to retrieve. One of "draft", "published", or a version string like
+	// "v001". Defaults to "published", so a template that was never published needs
+	// "draft".
+	Version param.Opt[string] `query:"version,omitzero" json:"-"`
 	paramObj
+}
+
+// URLQuery serializes [JourneyTemplateGetParams]'s query parameters as
+// `url.Values`.
+func (r JourneyTemplateGetParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type JourneyTemplateListParams struct {

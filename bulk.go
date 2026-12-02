@@ -97,7 +97,7 @@ func (r *BulkService) GetJob(ctx context.Context, jobID string, opts ...option.R
 }
 
 // Starts processing a bulk job, sending to every user ingested into it. Returns
-// 204 immediately; the job runs asynchronously, so poll the job to watch its
+// 202 Accepted at once. The job runs asynchronously, so poll the job to watch its
 // status and counts.
 func (r *BulkService) RunJob(ctx context.Context, jobID string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
@@ -537,6 +537,12 @@ func (r *BulkListUsersResponse) UnmarshalJSON(data []byte) error {
 }
 
 type BulkListUsersResponseItem struct {
+	// Whether this user's message was handed to the send pipeline, not whether it was
+	// delivered. PENDING: not processed yet. ENQUEUED: the message was created, and
+	// this is final for the bulk record, so read delivery status from
+	// `GET /messages/{message_id}` with the user's `messageId`. ERROR: the message
+	// couldn't be created.
+	//
 	// Any of "PENDING", "ENQUEUED", "ERROR".
 	Status    string `json:"status" api:"required"`
 	MessageID string `json:"messageId" api:"nullable"`
