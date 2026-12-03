@@ -142,7 +142,7 @@ func (r *JourneyService) Invoke(ctx context.Context, templateID string, params J
 }
 
 // Lists a journey's published versions, most recent first, so you have a version
-// id to roll back to. Paged by cursor.
+// id to roll back to. Every version comes back in one page.
 func (r *JourneyService) ListVersions(ctx context.Context, templateID string, opts ...option.RequestOption) (res *JourneyVersionsListResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if templateID == "" {
@@ -4209,11 +4209,15 @@ func (r *JourneyThrottleStaticNodeParam) UnmarshalJSON(data []byte) error {
 
 // A published version of a journey.
 type JourneyVersionItem struct {
-	Created   int64  `json:"created" api:"required"`
-	Creator   string `json:"creator" api:"required"`
-	Name      string `json:"name" api:"required"`
-	Published int64  `json:"published" api:"required"`
-	Version   string `json:"version" api:"required"`
+	// When the journey was created, in epoch milliseconds. It's the same on every
+	// version, so use `published` for when this version went live.
+	Created int64  `json:"created" api:"required"`
+	Creator string `json:"creator" api:"required"`
+	Name    string `json:"name" api:"required"`
+	// When this version was published, in epoch milliseconds.
+	Published int64 `json:"published" api:"required"`
+	// The version id, such as `v2`. Pass it to publish to roll back to this version.
+	Version string `json:"version" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Created     respjson.Field
@@ -4232,7 +4236,7 @@ func (r *JourneyVersionItem) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Paged list of published journey versions, most recent first.
+// A journey's published versions, most recent first, all in one page.
 type JourneyVersionsListResponse struct {
 	Paging  shared.Paging        `json:"paging" api:"required"`
 	Results []JourneyVersionItem `json:"results" api:"required"`
