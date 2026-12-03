@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.44.2](https://github.com/trycourier/courier-go/compare/v4.44.1...v4.44.2) (2026-12-03)
+
+
+### Chores
+
+* **api:** regenerate SDK ([#225](https://github.com/trycourier/courier-go/issues/225)) ([f6e1b02](https://github.com/trycourier/courier-go/commit/f6e1b027ddcbe0e11ecca26ccb15d8c9bbd9dfc3))
+
+
+### Documentation
+
+* **api:** say profile preferences are the legacy store and a replace keeps them [C-22760] ([#228](https://github.com/trycourier/courier-go/issues/228)) ([75b85b1](https://github.com/trycourier/courier-go/commit/75b85b16fe265866355fe04adeda2619fa42704e))
+* **api:** say replaces start from the draft and rollbacks replace it; real tenant template versions [C-22756] ([#227](https://github.com/trycourier/courier-go/issues/227)) ([d73b876](https://github.com/trycourier/courier-go/commit/d73b876def0a5640c9c03efb63717062ad69384a))
+* **api:** say template name and tags aren't versioned, and tenant template reads report v0 [C-22756] ([#229](https://github.com/trycourier/courier-go/issues/229)) ([f6b776e](https://github.com/trycourier/courier-go/commit/f6b776e086ad7c43a3468baff9d1827383cbb685))
+
 ## [4.44.1](https://github.com/trycourier/courier-go/compare/v4.44.0...v4.44.1) (2026-12-03)
 
 
