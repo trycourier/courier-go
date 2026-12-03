@@ -449,7 +449,7 @@ func (r *NotificationContentMutationResponseElement) UnmarshalJSON(data []byte) 
 //
 // The property Content is required.
 type NotificationContentPutRequestParam struct {
-	// Elemental content payload. The server defaults `version` when omitted.
+	// Elemental content payload. It replaces the template's draft content.
 	Content NotificationContentPutRequestContentParam `json:"content,omitzero" api:"required"`
 	// Template state. Defaults to `DRAFT`.
 	//
@@ -466,14 +466,14 @@ func (r *NotificationContentPutRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Elemental content payload. The server defaults `version` when omitted.
+// Elemental content payload. It replaces the template's draft content.
 //
-// The property Elements is required.
+// The properties Elements, Version are required.
 type NotificationContentPutRequestContentParam struct {
 	Elements []shared.ElementalNodeUnionParam `json:"elements,omitzero" api:"required"`
-	// Content version identifier (e.g., `2022-01-01`). Optional; server defaults when
-	// omitted.
-	Version param.Opt[string] `json:"version,omitzero"`
+	// The Elemental content version. Use `2022-01-01`. A request without it is
+	// rejected.
+	Version string `json:"version" api:"required"`
 	paramObj
 }
 
