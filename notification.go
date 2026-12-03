@@ -158,8 +158,9 @@ func (r *NotificationService) ListVersions(ctx context.Context, id string, query
 
 // Publish a notification template. Publishes the current draft by default. Pass a
 // version in the request body to publish a specific historical version. Publishing
-// a historical version also replaces the draft with it, so unpublished changes are
-// lost.
+// a historical version restores that version's content to the draft and publishes
+// it as a new version, so unpublished content changes are lost. The template's
+// name and tags aren't versioned and stay as they are.
 func (r *NotificationService) Publish(ctx context.Context, id string, params NotificationPublishParams, opts ...option.RequestOption) (err error) {
 	if !param.IsOmitted(params.IdempotencyKey) {
 		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey.Value)))
@@ -229,9 +230,10 @@ func (r *NotificationService) PutLocale(ctx context.Context, localeID string, pa
 }
 
 // Replaces a notification template in full, so send every field rather than only
-// the ones you want changed. Publish separately to make it live. To edit, start
-// from the draft (`GET /notifications/{id}?version=draft`), not the published
-// version, or unpublished changes are lost.
+// the ones you want changed. The name and tags take effect right away, on the
+// published template too. Content changes stay on the draft until you publish. To
+// edit content, start from the draft (`GET /notifications/{id}?version=draft`),
+// not the published version, or unpublished content changes are lost.
 func (r *NotificationService) Replace(ctx context.Context, id string, body NotificationReplaceParams, opts ...option.RequestOption) (res *NotificationTemplateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {

@@ -119,8 +119,9 @@ type BaseTemplateTenantAssociation struct {
 	PublishedAt string `json:"published_at" api:"required"`
 	// The timestamp at which the template was last updated
 	UpdatedAt string `json:"updated_at" api:"required"`
-	// The version of the template: "v" followed by an ISO 8601 timestamp (e.g.,
-	// "v2026-11-20T15:04:05.123Z").
+	// The template's version. Listing or reading the tenant's templates returns "v0",
+	// the published version. Creating, replacing or publishing returns the version as
+	// "v" followed by an ISO 8601 timestamp (e.g., "v2026-11-20T15:04:05.123Z").
 	Version string `json:"version" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
