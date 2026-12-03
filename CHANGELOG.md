@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.44.1](https://github.com/trycourier/courier-go/compare/v4.44.0...v4.44.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **api:** say journey versions come back in one page, with the journey's created time ([#223](https://github.com/trycourier/courier-go/issues/223)) ([fd03bab](https://github.com/trycourier/courier-go/commit/fd03bab8f7cf3bed8f0c70426534fa49c6b84bbe))
+
 ## [4.44.0](https://github.com/trycourier/courier-go/compare/v4.43.0...v4.44.0) (2026-12-03)
 
 
