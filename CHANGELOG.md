@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.44.0](https://github.com/trycourier/courier-go/compare/v4.43.0...v4.44.0) (2026-12-03)
+
+
+### Features
+
+* **api:** journey template versions, optional recipient _type, accurate descriptions ([#221](https://github.com/trycourier/courier-go/issues/221)) ([ecb499a](https://github.com/trycourier/courier-go/commit/ecb499aeb7fb6e3407c3e47200caf5e10d85a137))
+
+
+### Bug Fixes
+
+* **api:** content replace requires version ([#222](https://github.com/trycourier/courier-go/issues/222)) ([086af46](https://github.com/trycourier/courier-go/commit/086af461139ba26b80240ee15e1377096844b8fe))
+* **api:** correct request shapes the MCP end-to-end run found ([#220](https://github.com/trycourier/courier-go/issues/220)) ([5e4b9fc](https://github.com/trycourier/courier-go/commit/5e4b9fc3a61b1ca510648f8362d804cfb3786679))
+* **api:** say what deleting a provider does to routing strategies ([#286](https://github.com/trycourier/courier-go/issues/286)) ([#218](https://github.com/trycourier/courier-go/issues/218)) ([1024adf](https://github.com/trycourier/courier-go/commit/1024adf2de03252f621e9f8dca0ed80fb12589b5))
+
 ## [4.43.0](https://github.com/trycourier/courier-go/compare/v4.42.0...v4.43.0) (2026-11-24)
 
 
