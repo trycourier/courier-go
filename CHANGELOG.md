@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.44.3](https://github.com/trycourier/courier-go/compare/v4.44.2...v4.44.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **api:** metrics take lookback or start/end, not both, and lookback has no default ([#232](https://github.com/trycourier/courier-go/issues/232)) ([97462eb](https://github.com/trycourier/courier-go/commit/97462eb5610e2f87183df3018d424080c235fe54))
+
+
+### Chores
+
+* **api:** regenerate SDK ([#230](https://github.com/trycourier/courier-go/issues/230)) ([52146ca](https://github.com/trycourier/courier-go/commit/52146ca3c7059bf6f261c2a583007e17dac819bd))
+
 ## [4.44.2](https://github.com/trycourier/courier-go/compare/v4.44.1...v4.44.2) (2026-12-03)
 
 
