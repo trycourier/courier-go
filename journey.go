@@ -155,7 +155,8 @@ func (r *JourneyService) ListVersions(ctx context.Context, templateID string, op
 }
 
 // Publishes a journey's current draft as a new version, making it live for new
-// runs. Pass a version instead to roll back to an earlier one.
+// runs. Pass a version instead to roll back to an earlier one. A rollback also
+// replaces the draft with that version, so unpublished changes are lost.
 func (r *JourneyService) Publish(ctx context.Context, templateID string, params JourneyPublishParams, opts ...option.RequestOption) (res *JourneyResponse, err error) {
 	if !param.IsOmitted(params.IdempotencyKey) {
 		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey.Value)))
@@ -174,7 +175,9 @@ func (r *JourneyService) Publish(ctx context.Context, templateID string, params 
 }
 
 // Replaces a journey's working draft, leaving the published version live until you
-// publish. Reach for this when editing a journey already running.
+// publish. Reach for this when editing a journey already running. Start from the
+// draft (`GET /journeys/{templateId}?version=draft`), not the published version,
+// or unpublished changes are lost.
 func (r *JourneyService) Replace(ctx context.Context, templateID string, body JourneyReplaceParams, opts ...option.RequestOption) (res *JourneyResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if templateID == "" {

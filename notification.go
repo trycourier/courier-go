@@ -157,7 +157,9 @@ func (r *NotificationService) ListVersions(ctx context.Context, id string, query
 }
 
 // Publish a notification template. Publishes the current draft by default. Pass a
-// version in the request body to publish a specific historical version.
+// version in the request body to publish a specific historical version. Publishing
+// a historical version also replaces the draft with it, so unpublished changes are
+// lost.
 func (r *NotificationService) Publish(ctx context.Context, id string, params NotificationPublishParams, opts ...option.RequestOption) (err error) {
 	if !param.IsOmitted(params.IdempotencyKey) {
 		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey.Value)))
@@ -177,7 +179,10 @@ func (r *NotificationService) Publish(ctx context.Context, id string, params Not
 }
 
 // Replaces all Elemental content in a template, overwriting every existing
-// element. Supported for V2 templates only, not V1 blocks and channels.
+// element. Supported for V2 templates only, not V1 blocks and channels. To edit,
+// start from the draft's content
+// (`GET /notifications/{id}/content?version=draft`), or unpublished changes are
+// lost.
 func (r *NotificationService) PutContent(ctx context.Context, id string, body NotificationPutContentParams, opts ...option.RequestOption) (res *NotificationContentMutationResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -224,7 +229,9 @@ func (r *NotificationService) PutLocale(ctx context.Context, localeID string, pa
 }
 
 // Replaces a notification template in full, so send every field rather than only
-// the ones you want changed. Publish separately to make it live.
+// the ones you want changed. Publish separately to make it live. To edit, start
+// from the draft (`GET /notifications/{id}?version=draft`), not the published
+// version, or unpublished changes are lost.
 func (r *NotificationService) Replace(ctx context.Context, id string, body NotificationReplaceParams, opts ...option.RequestOption) (res *NotificationTemplateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
