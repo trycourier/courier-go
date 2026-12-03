@@ -119,7 +119,8 @@ type BaseTemplateTenantAssociation struct {
 	PublishedAt string `json:"published_at" api:"required"`
 	// The timestamp at which the template was last updated
 	UpdatedAt string `json:"updated_at" api:"required"`
-	// The version of the template
+	// The version of the template: "v" followed by an ISO 8601 timestamp (e.g.,
+	// "v2026-11-20T15:04:05.123Z").
 	Version string `json:"version" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -211,8 +212,9 @@ func (r DefaultPreferencesItemParam) MarshalJSON() (data []byte, err error) {
 
 // Request body for publishing a tenant template version
 type PostTenantTemplatePublishRequestParam struct {
-	// The version of the template to publish (e.g., "v1", "v2", "latest"). If not
-	// provided, defaults to "latest".
+	// The version of the template to publish: "latest", or a version string, which is
+	// "v" followed by an ISO 8601 timestamp (e.g., "v2026-11-20T15:04:05.123Z"). If
+	// not provided, defaults to "latest".
 	Version param.Opt[string] `json:"version,omitzero"`
 	paramObj
 }
