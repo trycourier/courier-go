@@ -250,7 +250,7 @@ func TestJourneyTemplatePutContentWithOptionalParams(t *testing.T) {
 							Type: "channel",
 						},
 					}},
-					Version: courier.String("2022-01-01"),
+					Version: "2022-01-01",
 				},
 				State: courier.NotificationTemplateStateDraft,
 			},
