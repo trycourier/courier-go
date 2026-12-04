@@ -379,8 +379,8 @@ func (r *MessageResendResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MessageListParams struct {
-	// A boolean value that indicates whether archived messages should be included in
-	// the response.
+	// Filters on archive state. `true` returns only archived messages, and `false`
+	// returns only messages that are not archived. Leave it out to return both.
 	Archived param.Opt[bool] `query:"archived,omitzero" json:"-"`
 	// A unique identifier that allows for fetching the next set of messages.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
