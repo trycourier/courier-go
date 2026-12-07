@@ -213,7 +213,10 @@ func TestBroadcastPutContentWithOptionalParams(t *testing.T) {
 					Elements: []shared.ElementalNodeUnionParam{{
 						OfElementalMetaNodeWithType: &shared.ElementalMetaNodeWithTypeParam{
 							ElementalMetaNodeParam: shared.ElementalMetaNodeParam{
-								ElementalBaseNodeParam: shared.ElementalBaseNodeParam{},
+								Channels: []string{"string"},
+								Loop:     courier.String("loop"),
+								Ref:      courier.String("ref"),
+								Title:    courier.String("Spring Sale is here"),
 							},
 							Type: "meta",
 						},
