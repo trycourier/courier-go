@@ -1142,17 +1142,25 @@ func (r ElementalImageNodeWithTypeParam) MarshalJSON() (data []byte, err error) 
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNode struct {
+	Channels []string `json:"channels" api:"nullable"`
+	Loop     string   `json:"loop" api:"nullable"`
+	Ref      string   `json:"ref" api:"nullable"`
 	// The title to be displayed by supported channels. For example, the email subject.
+	// Supports Handlebars, which is how to make it conditional.
 	Title string `json:"title" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Channels    respjson.Field
+		Loop        respjson.Field
+		Ref         respjson.Field
 		Title       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
-	ElementalBaseNode
 }
 
 // Returns the unmodified JSON received from the API
@@ -1172,24 +1180,32 @@ func (r ElementalMetaNode) ToParam() ElementalMetaNodeParam {
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNodeParam struct {
+	Loop param.Opt[string] `json:"loop,omitzero"`
+	Ref  param.Opt[string] `json:"ref,omitzero"`
 	// The title to be displayed by supported channels. For example, the email subject.
-	Title param.Opt[string] `json:"title,omitzero"`
-	ElementalBaseNodeParam
+	// Supports Handlebars, which is how to make it conditional.
+	Title    param.Opt[string] `json:"title,omitzero"`
+	Channels []string          `json:"channels,omitzero"`
+	paramObj
 }
 
 func (r ElementalMetaNodeParam) MarshalJSON() (data []byte, err error) {
-	type shadow struct {
-		*ElementalMetaNodeParam
-		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
-	}
-	return param.MarshalObject(r, shadow{&r, false})
+	type shadow ElementalMetaNodeParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ElementalMetaNodeParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNodeWithType struct {
 	// Any of "meta".
 	Type string `json:"type"`
@@ -1220,7 +1236,9 @@ func (r ElementalMetaNodeWithType) ToParam() ElementalMetaNodeWithTypeParam {
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNodeWithTypeParam struct {
 	Type string `json:"type,omitzero"`
 	ElementalMetaNodeParam
@@ -1242,29 +1260,13 @@ func (r ElementalMetaNodeWithTypeParam) MarshalJSON() (data []byte, err error) {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ElementalNodeUnion struct {
-	// This field is from variant [ElementalTextNodeWithType],
-	// [ElementalMetaNodeWithType], [ElementalChannelNodeWithType],
-	// [ElementalImageNodeWithType], [ElementalActionNodeWithType],
-	// [ElementalDividerNodeWithType], [ElementalQuoteNodeWithType],
-	// [ElementalHTMLNodeWithType].
 	Channels []string `json:"channels"`
 	// This field is from variant [ElementalTextNodeWithType],
-	// [ElementalMetaNodeWithType], [ElementalChannelNodeWithType],
-	// [ElementalImageNodeWithType], [ElementalActionNodeWithType],
-	// [ElementalDividerNodeWithType], [ElementalQuoteNodeWithType],
-	// [ElementalHTMLNodeWithType].
-	If string `json:"if"`
-	// This field is from variant [ElementalTextNodeWithType],
-	// [ElementalMetaNodeWithType], [ElementalChannelNodeWithType],
-	// [ElementalImageNodeWithType], [ElementalActionNodeWithType],
-	// [ElementalDividerNodeWithType], [ElementalQuoteNodeWithType],
-	// [ElementalHTMLNodeWithType].
-	Loop string `json:"loop"`
-	// This field is from variant [ElementalTextNodeWithType],
-	// [ElementalMetaNodeWithType], [ElementalChannelNodeWithType],
-	// [ElementalImageNodeWithType], [ElementalActionNodeWithType],
-	// [ElementalDividerNodeWithType], [ElementalQuoteNodeWithType],
-	// [ElementalHTMLNodeWithType].
+	// [ElementalChannelNodeWithType], [ElementalImageNodeWithType],
+	// [ElementalActionNodeWithType], [ElementalDividerNodeWithType],
+	// [ElementalQuoteNodeWithType], [ElementalHTMLNodeWithType].
+	If    string `json:"if"`
+	Loop  string `json:"loop"`
 	Ref   string `json:"ref"`
 	Align string `json:"align"`
 	// This field is from variant [ElementalTextNodeWithType].
@@ -1623,8 +1625,6 @@ func (u ElementalNodeUnionParam) GetStyle() *string {
 func (u ElementalNodeUnionParam) GetIf() *string {
 	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
-	} else if vt := u.OfElementalMetaNodeWithType; vt != nil && vt.If.Valid() {
-		return &vt.If.Value
 	} else if vt := u.OfElementalChannelNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.If.Valid() {
@@ -1867,25 +1867,13 @@ func (u ElementalNodeUnionParam) GetLocales() LocalesParam {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ElementalNodeNonChannelUnion struct {
-	// This field is from variant [ElementalNodeNonChannelObject],
-	// [ElementalNodeNonChannelObject2], [ElementalNodeNonChannelObject3],
-	// [ElementalNodeNonChannelObject4], [ElementalNodeNonChannelObject5],
-	// [ElementalNodeNonChannelObject6], [ElementalNodeNonChannelObject7].
 	Channels []string `json:"channels"`
 	// This field is from variant [ElementalNodeNonChannelObject],
-	// [ElementalNodeNonChannelObject2], [ElementalNodeNonChannelObject3],
-	// [ElementalNodeNonChannelObject4], [ElementalNodeNonChannelObject5],
-	// [ElementalNodeNonChannelObject6], [ElementalNodeNonChannelObject7].
-	If string `json:"if"`
-	// This field is from variant [ElementalNodeNonChannelObject],
-	// [ElementalNodeNonChannelObject2], [ElementalNodeNonChannelObject3],
-	// [ElementalNodeNonChannelObject4], [ElementalNodeNonChannelObject5],
-	// [ElementalNodeNonChannelObject6], [ElementalNodeNonChannelObject7].
-	Loop string `json:"loop"`
-	// This field is from variant [ElementalNodeNonChannelObject],
-	// [ElementalNodeNonChannelObject2], [ElementalNodeNonChannelObject3],
-	// [ElementalNodeNonChannelObject4], [ElementalNodeNonChannelObject5],
-	// [ElementalNodeNonChannelObject6], [ElementalNodeNonChannelObject7].
+	// [ElementalNodeNonChannelObject3], [ElementalNodeNonChannelObject4],
+	// [ElementalNodeNonChannelObject5], [ElementalNodeNonChannelObject6],
+	// [ElementalNodeNonChannelObject7].
+	If    string `json:"if"`
+	Loop  string `json:"loop"`
 	Ref   string `json:"ref"`
 	Align string `json:"align"`
 	// This field is from variant [ElementalNodeNonChannelObject].
@@ -2037,7 +2025,9 @@ func (r *ElementalNodeNonChannelObject) UnmarshalJSON(data []byte) error {
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalNodeNonChannelObject2 struct {
 	// Any of "meta".
 	Type string `json:"type"`
@@ -2340,8 +2330,6 @@ func (u ElementalNodeNonChannelUnionParam) GetStyle() *string {
 func (u ElementalNodeNonChannelUnionParam) GetIf() *string {
 	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
-	} else if vt := u.OfElementalNodeNonChannelObject2; vt != nil && vt.If.Valid() {
-		return &vt.If.Value
 	} else if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.If.Valid() {
@@ -2576,7 +2564,9 @@ func (r ElementalNodeNonChannelObjectParam) MarshalJSON() (data []byte, err erro
 
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
-// which will be used as the title for channels that support it.
+// which will be used as the title for channels that support it. Unlike other
+// elements, meta does not support `if`. For a conditional subject, use Handlebars
+// in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalNodeNonChannelObject2Param struct {
 	Type string `json:"type,omitzero"`
 	ElementalMetaNodeParam
