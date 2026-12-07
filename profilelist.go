@@ -68,7 +68,11 @@ func (r *ProfileListService) Delete(ctx context.Context, userID string, opts ...
 }
 
 // Subscribes a user to one or more lists, creating any list that does not yet
-// exist. Optional preferences apply to each subscription.
+// exist. Optional preferences apply to each subscription. For a list the user is
+// already on, the stored subscription preferences are kept, and any preferences
+// you send are merged into them: each notification you include is updated, and the
+// others stay as they are. Returns 409 if a subscription keeps changing while it
+// is being updated.
 func (r *ProfileListService) Subscribe(ctx context.Context, userID string, params ProfileListSubscribeParams, opts ...option.RequestOption) (res *ProfileListSubscribeResponse, err error) {
 	if !param.IsOmitted(params.IdempotencyKey) {
 		opts = append(opts, option.WithHeader("Idempotency-Key", fmt.Sprintf("%v", params.IdempotencyKey.Value)))
