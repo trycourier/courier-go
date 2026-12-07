@@ -112,7 +112,8 @@ type Audience struct {
 	// The name of the audience
 	Name      string `json:"name" api:"required"`
 	UpdatedAt string `json:"updated_at" api:"required"`
-	// Filter configuration for audience membership containing an array of filter rules
+	// The audience's filter: a group of rules (`operator` and `filters`), or a single
+	// condition (`operator`, `path` and `value`).
 	Filter shared.AudienceFilterConfig `json:"filter" api:"nullable"`
 	// The logical operator (AND/OR) combining the top-level `filter.filters`.
 	// Convenience alias for `filter.operator`.
@@ -235,7 +236,8 @@ type AudienceUpdateParams struct {
 	//
 	// Any of "AND", "OR".
 	Operator AudienceUpdateParamsOperator `json:"operator,omitzero"`
-	// Filter configuration for audience membership containing an array of filter rules
+	// The audience's filter: a group of rules (`operator` and `filters`), or a single
+	// condition (`operator`, `path` and `value`).
 	Filter shared.AudienceFilterConfigParam `json:"filter,omitzero"`
 	paramObj
 }

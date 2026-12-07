@@ -185,6 +185,22 @@ func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetList() *string 
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetDataSource() *AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource {
+	if vt := u.OfAutomationSendListStep; vt != nil {
+		return &vt.DataSource
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetSkipCondition() *string {
+	if vt := u.OfAutomationSendListStep; vt != nil && vt.SkipCondition.Valid() {
+		return &vt.SkipCondition.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetMerge() *string {
 	if vt := u.OfAutomationUpdateProfileStep; vt != nil {
 		return &vt.Merge
@@ -245,6 +261,46 @@ func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetAction() *strin
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetIf() *string {
+	if vt := u.OfAutomationDelayStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationSendStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationSendListStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationUpdateProfileStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationCancelStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationFetchDataStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfAutomationInvokeStep; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetRef() *string {
+	if vt := u.OfAutomationDelayStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationSendStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationSendListStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationUpdateProfileStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationCancelStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationFetchDataStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfAutomationInvokeStep; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetBrand() *string {
 	if vt := u.OfAutomationSendStep; vt != nil && vt.Brand.Valid() {
 		return &vt.Brand.Value
@@ -255,8 +311,30 @@ func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetBrand() *string
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetIdempotencyExpiry() *string {
+	if vt := u.OfAutomationSendStep; vt != nil && vt.IdempotencyExpiry.Valid() {
+		return &vt.IdempotencyExpiry.Value
+	} else if vt := u.OfAutomationSendListStep; vt != nil && vt.IdempotencyExpiry.Valid() {
+		return &vt.IdempotencyExpiry.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetIdempotencyKey() *string {
+	if vt := u.OfAutomationSendStep; vt != nil && vt.IdempotencyKey.Valid() {
+		return &vt.IdempotencyKey.Value
+	} else if vt := u.OfAutomationSendListStep; vt != nil && vt.IdempotencyKey.Valid() {
+		return &vt.IdempotencyKey.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetTemplate() *string {
 	if vt := u.OfAutomationSendStep; vt != nil && vt.Template.Valid() {
+		return &vt.Template.Value
+	} else if vt := u.OfAutomationSendListStep; vt != nil && vt.Template.Valid() {
 		return &vt.Template.Value
 	} else if vt := u.OfAutomationInvokeStep; vt != nil {
 		return (*string)(&vt.Template)
@@ -270,6 +348,16 @@ func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetData() map[stri
 		return vt.Data
 	} else if vt := u.OfAutomationSendListStep; vt != nil {
 		return vt.Data
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Override property, if present.
+func (u AutomationInvokeInvokeAdHocParamsAutomationStepUnion) GetOverride() map[string]any {
+	if vt := u.OfAutomationSendStep; vt != nil {
+		return vt.Override
+	} else if vt := u.OfAutomationSendListStep; vt != nil {
+		return vt.Override
 	}
 	return nil
 }
@@ -289,7 +377,12 @@ type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationDelayStep struct {
 	// Any of "delay".
 	Action   string            `json:"action,omitzero" api:"required"`
 	Duration param.Opt[string] `json:"duration,omitzero"`
-	Until    param.Opt[string] `json:"until,omitzero"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref   param.Opt[string] `json:"ref,omitzero"`
+	Until param.Opt[string] `json:"until,omitzero"`
 	paramObj
 }
 
@@ -310,12 +403,26 @@ func init() {
 // The property Action is required.
 type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendStep struct {
 	// Any of "send".
-	Action    string            `json:"action,omitzero" api:"required"`
-	Brand     param.Opt[string] `json:"brand,omitzero"`
+	Action string            `json:"action,omitzero" api:"required"`
+	Brand  param.Opt[string] `json:"brand,omitzero"`
+	// When the step's idempotency key expires, as a Unix epoch timestamp in seconds or
+	// an ISO 8601 date string.
+	IdempotencyExpiry param.Opt[string] `json:"idempotency_expiry,omitzero"`
+	// An idempotency key for the send this step makes, so the step sends at most once
+	// for the key.
+	IdempotencyKey param.Opt[string] `json:"idempotency_key,omitzero"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If        param.Opt[string] `json:"if,omitzero"`
 	Recipient param.Opt[string] `json:"recipient,omitzero"`
-	Template  param.Opt[string] `json:"template,omitzero"`
-	Data      map[string]any    `json:"data,omitzero"`
-	Profile   map[string]any    `json:"profile,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref      param.Opt[string] `json:"ref,omitzero"`
+	Template param.Opt[string] `json:"template,omitzero"`
+	Data     map[string]any    `json:"data,omitzero"`
+	// An object merged into the request Courier sends to the provider, to override
+	// properties or to use provider features Courier doesn't support natively.
+	Override map[string]any `json:"override,omitzero"`
+	Profile  map[string]any `json:"profile,omitzero"`
 	paramObj
 }
 
@@ -339,7 +446,28 @@ type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStep struc
 	Action string            `json:"action,omitzero" api:"required"`
 	List   string            `json:"list" api:"required"`
 	Brand  param.Opt[string] `json:"brand,omitzero"`
-	Data   map[string]any    `json:"data,omitzero"`
+	// When the step's idempotency key expires, as a Unix epoch timestamp in seconds or
+	// an ISO 8601 date string.
+	IdempotencyExpiry param.Opt[string] `json:"idempotency_expiry,omitzero"`
+	// An idempotency key for the send this step makes, so the step sends at most once
+	// for the key.
+	IdempotencyKey param.Opt[string] `json:"idempotency_key,omitzero"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref param.Opt[string] `json:"ref,omitzero"`
+	// A boolean expression that skips the send when it is true.
+	SkipCondition param.Opt[string] `json:"skip_condition,omitzero"`
+	// The notification template to send to each subscriber. Leave it out to use the
+	// `template` set on the automation invoke request.
+	Template param.Opt[string] `json:"template,omitzero"`
+	Data     map[string]any    `json:"data,omitzero"`
+	// Fetches data from a webhook for each subscriber before the send.
+	DataSource AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource `json:"data_source,omitzero"`
+	// An object merged into the request Courier sends to the provider, to override
+	// properties or to use provider features Courier doesn't support natively.
+	Override map[string]any `json:"override,omitzero"`
 	paramObj
 }
 
@@ -357,12 +485,65 @@ func init() {
 	)
 }
 
+// Fetches data from a webhook for each subscriber before the send.
+//
+// The properties MergeStrategy, Webhook are required.
+type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource struct {
+	// Any of "replace", "overwrite", "soft-merge", "none".
+	MergeStrategy string                                                                                 `json:"merge_strategy,omitzero" api:"required"`
+	Webhook       AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook `json:"webhook,omitzero" api:"required"`
+	paramObj
+}
+
+func (r AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource) MarshalJSON() (data []byte, err error) {
+	type shadow AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSource](
+		"merge_strategy", "replace", "overwrite", "soft-merge", "none",
+	)
+}
+
+// The properties Method, URL are required.
+type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook struct {
+	// Any of "GET", "POST", "PUT", "PATCH", "DELETE".
+	Method  string            `json:"method,omitzero" api:"required"`
+	URL     string            `json:"url" api:"required"`
+	Body    param.Opt[string] `json:"body,omitzero"`
+	Headers map[string]string `json:"headers,omitzero"`
+	paramObj
+}
+
+func (r AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook) MarshalJSON() (data []byte, err error) {
+	type shadow AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[AutomationInvokeInvokeAdHocParamsAutomationStepAutomationSendListStepDataSourceWebhook](
+		"method", "GET", "POST", "PUT", "PATCH", "DELETE",
+	)
+}
+
 // The properties Action, Profile are required.
 type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationUpdateProfileStep struct {
 	// Any of "update-profile".
-	Action      string            `json:"action,omitzero" api:"required"`
-	Profile     map[string]any    `json:"profile,omitzero" api:"required"`
+	Action  string         `json:"action,omitzero" api:"required"`
+	Profile map[string]any `json:"profile,omitzero" api:"required"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If          param.Opt[string] `json:"if,omitzero"`
 	RecipientID param.Opt[string] `json:"recipient_id,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref param.Opt[string] `json:"ref,omitzero"`
 	// Any of "none", "overwrite", "soft-merge", "replace".
 	Merge string `json:"merge,omitzero"`
 	paramObj
@@ -390,6 +571,11 @@ type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationCancelStep struct 
 	// Any of "cancel".
 	Action           string `json:"action,omitzero" api:"required"`
 	CancelationToken string `json:"cancelation_token" api:"required"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref param.Opt[string] `json:"ref,omitzero"`
 	paramObj
 }
 
@@ -412,6 +598,11 @@ type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationFetchDataStep stru
 	// Any of "fetch-data".
 	Action  string                                                                        `json:"action,omitzero" api:"required"`
 	Webhook AutomationInvokeInvokeAdHocParamsAutomationStepAutomationFetchDataStepWebhook `json:"webhook,omitzero" api:"required"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref param.Opt[string] `json:"ref,omitzero"`
 	// Any of "replace", "overwrite", "soft-merge".
 	MergeStrategy string `json:"merge_strategy,omitzero"`
 	paramObj
@@ -463,6 +654,11 @@ type AutomationInvokeInvokeAdHocParamsAutomationStepAutomationInvokeStep struct 
 	// Any of "invoke".
 	Action   string `json:"action,omitzero" api:"required"`
 	Template string `json:"template" api:"required"`
+	// A boolean expression that decides whether the step runs. It can read the data of
+	// earlier steps through their `ref`. Leave it out to always run the step.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A name for this step, so later steps can read its data.
+	Ref param.Opt[string] `json:"ref,omitzero"`
 	paramObj
 }
 

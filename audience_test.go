@@ -60,9 +60,15 @@ func TestAudienceUpdateWithOptionalParams(t *testing.T) {
 					Operator: "EQ",
 					Filters:  []shared.FilterConfigParam{},
 					Path:     courier.String("profile.location"),
-					Value:    courier.String("US"),
+					Value: shared.FilterValueUnionParam{
+						OfString: courier.String("US"),
+					},
 				}},
-				Operator: shared.AudienceFilterConfigOperatorAnd,
+				Operator: courier.String("AND"),
+				Path:     courier.String("path"),
+				Value: shared.FilterValueUnionParam{
+					OfString: courier.String("string"),
+				},
 			},
 			Name:     courier.String("Engaged US Users"),
 			Operator: courier.AudienceUpdateParamsOperatorAnd,

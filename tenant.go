@@ -63,6 +63,9 @@ func (r *TenantService) Get(ctx context.Context, tenantID string, opts ...option
 
 // Creates or replaces a tenant from a name, parent, brand, properties, and default
 // preferences supplied in the request body.
+//
+// This replaces the whole tenant: a field left out of the body is cleared. To
+// change one field, retrieve the tenant first and send it back with your change.
 func (r *TenantService) Update(ctx context.Context, tenantID string, body TenantUpdateParams, opts ...option.RequestOption) (res *Tenant, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if tenantID == "" {

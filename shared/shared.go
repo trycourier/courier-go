@@ -58,20 +58,30 @@ const (
 	AudienceFilterPathAccountID AudienceFilterPath = "account_id"
 )
 
-// Filter configuration for audience membership containing an array of filter rules
+// The audience's filter: a group of rules (`operator` and `filters`), or a single
+// condition (`operator`, `path` and `value`).
 type AudienceFilterConfig struct {
-	// Array of filter rules (single conditions or nested groups)
-	Filters []FilterConfig `json:"filters" api:"required"`
-	// The logical operator (AND/OR) combining the rules in `filters`. Required when
-	// `filters` contains more than one rule. If omitted, the top-level `operator`
-	// field on the request is used instead.
-	//
-	// Any of "AND", "OR".
-	Operator AudienceFilterConfigOperator `json:"operator"`
+	// Array of filter rules (single conditions or nested groups). Used for a group.
+	Filters []FilterConfig `json:"filters"`
+	// For a group, the logical operator (AND/OR) combining the rules in `filters`.
+	// Required when `filters` contains more than one rule. If omitted, the top-level
+	// `operator` field on the request is used instead. For a single condition, a
+	// comparison operator such as `EQ` or `GT`.
+	Operator string `json:"operator"`
+	// The attribute path from the user profile to filter on. Used for a single
+	// condition.
+	Path string `json:"path"`
+	// The value to compare against: a string, number or boolean. Send numbers and
+	// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+	// `"true"` doesn't match `true`. Required for single filter conditions, not used
+	// for nested filter groups.
+	Value FilterValueUnion `json:"value"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Filters     respjson.Field
 		Operator    respjson.Field
+		Path        respjson.Field
+		Value       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -92,28 +102,24 @@ func (r AudienceFilterConfig) ToParam() AudienceFilterConfigParam {
 	return param.Override[AudienceFilterConfigParam](json.RawMessage(r.RawJSON()))
 }
 
-// The logical operator (AND/OR) combining the rules in `filters`. Required when
-// `filters` contains more than one rule. If omitted, the top-level `operator`
-// field on the request is used instead.
-type AudienceFilterConfigOperator string
-
-const (
-	AudienceFilterConfigOperatorAnd AudienceFilterConfigOperator = "AND"
-	AudienceFilterConfigOperatorOr  AudienceFilterConfigOperator = "OR"
-)
-
-// Filter configuration for audience membership containing an array of filter rules
-//
-// The property Filters is required.
+// The audience's filter: a group of rules (`operator` and `filters`), or a single
+// condition (`operator`, `path` and `value`).
 type AudienceFilterConfigParam struct {
-	// Array of filter rules (single conditions or nested groups)
-	Filters []FilterConfigParam `json:"filters,omitzero" api:"required"`
-	// The logical operator (AND/OR) combining the rules in `filters`. Required when
-	// `filters` contains more than one rule. If omitted, the top-level `operator`
-	// field on the request is used instead.
-	//
-	// Any of "AND", "OR".
-	Operator AudienceFilterConfigOperator `json:"operator,omitzero"`
+	// For a group, the logical operator (AND/OR) combining the rules in `filters`.
+	// Required when `filters` contains more than one rule. If omitted, the top-level
+	// `operator` field on the request is used instead. For a single condition, a
+	// comparison operator such as `EQ` or `GT`.
+	Operator param.Opt[string] `json:"operator,omitzero"`
+	// The attribute path from the user profile to filter on. Used for a single
+	// condition.
+	Path param.Opt[string] `json:"path,omitzero"`
+	// Array of filter rules (single conditions or nested groups). Used for a group.
+	Filters []FilterConfigParam `json:"filters,omitzero"`
+	// The value to compare against: a string, number or boolean. Send numbers and
+	// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+	// `"true"` doesn't match `true`. Required for single filter conditions, not used
+	// for nested filter groups.
+	Value FilterValueUnionParam `json:"value,omitzero"`
 	paramObj
 }
 
@@ -555,6 +561,10 @@ type ElementalChannelNode struct {
 	// `elements` is `required`. Channel elements cannot nest, so these are any node
 	// except another channel block.
 	Elements []ElementalNodeNonChannelUnion `json:"elements" api:"nullable"`
+	// Email only. The CSS `font-family` stack for the rendered email, such as
+	// `Roboto, Arial, sans-serif`. Google Fonts are loaded automatically. Defaults to
+	// `Helvetica, Arial, sans-serif`.
+	FontFamily string `json:"font_family" api:"nullable"`
 	// Email only. Document-level base font size (CSS px, e.g. `16px`) for body content
 	// — text, quote, list and action button labels. Heading styles (`h1`/`h2`/`h3`)
 	// and `subtext` keep their preset sizes.
@@ -562,6 +572,10 @@ type ElementalChannelNode struct {
 	// Email only. Document-level line height (CSS px or unitless multiplier, e.g.
 	// `24px` or `1.5`) applied to all body content unless overridden per block.
 	LineHeight string `json:"line_height" api:"nullable"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales Locales `json:"locales" api:"nullable"`
 	// Email only. Document-level body padding applied once around the email body, as a
 	// CSS px shorthand (1–4 values), e.g. `48px 64px`.
 	Padding string `json:"padding" api:"nullable"`
@@ -572,8 +586,10 @@ type ElementalChannelNode struct {
 	JSON struct {
 		Channel     respjson.Field
 		Elements    respjson.Field
+		FontFamily  respjson.Field
 		FontSize    respjson.Field
 		LineHeight  respjson.Field
+		Locales     respjson.Field
 		Padding     respjson.Field
 		Raw         respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -615,6 +631,10 @@ type ElementalChannelNodeParam struct {
 	// `elements` is `required`. Channel elements cannot nest, so these are any node
 	// except another channel block.
 	Elements []ElementalNodeNonChannelUnionParam `json:"elements,omitzero"`
+	// Email only. The CSS `font-family` stack for the rendered email, such as
+	// `Roboto, Arial, sans-serif`. Google Fonts are loaded automatically. Defaults to
+	// `Helvetica, Arial, sans-serif`.
+	FontFamily param.Opt[string] `json:"font_family,omitzero"`
 	// Email only. Document-level base font size (CSS px, e.g. `16px`) for body content
 	// — text, quote, list and action button labels. Heading styles (`h1`/`h2`/`h3`)
 	// and `subtext` keep their preset sizes.
@@ -622,6 +642,10 @@ type ElementalChannelNodeParam struct {
 	// Email only. Document-level line height (CSS px or unitless multiplier, e.g.
 	// `24px` or `1.5`) applied to all body content unless overridden per block.
 	LineHeight param.Opt[string] `json:"line_height,omitzero"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales LocalesParam `json:"locales,omitzero"`
 	// Email only. Document-level body padding applied once around the email body, as a
 	// CSS px shorthand (1–4 values), e.g. `48px 64px`.
 	Padding param.Opt[string] `json:"padding,omitzero"`
@@ -1140,6 +1164,230 @@ func (r ElementalImageNodeWithTypeParam) MarshalJSON() (data []byte, err error) 
 	return param.MarshalObject(r, shadow{&r, false})
 }
 
+// One item of a list.
+type ElementalListItemNode struct {
+	// The item's content: inline runs (`string`, `link` or `img`, as in a text
+	// element's `elements`), and optionally a nested `list`.
+	Elements []map[string]any `json:"elements" api:"required"`
+	// Any of "list-item".
+	Type            ElementalListItemNodeType `json:"type" api:"required"`
+	ID              string                    `json:"id" api:"nullable"`
+	BackgroundColor string                    `json:"background_color" api:"nullable"`
+	BorderColor     string                    `json:"border_color" api:"nullable"`
+	BorderSize      string                    `json:"border_size" api:"nullable"`
+	// A condition that decides whether the item renders.
+	If string `json:"if" api:"nullable"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales Locales `json:"locales" api:"nullable"`
+	// A data path to repeat the item for each entry of.
+	Loop    string `json:"loop" api:"nullable"`
+	Padding string `json:"padding" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Elements        respjson.Field
+		Type            respjson.Field
+		ID              respjson.Field
+		BackgroundColor respjson.Field
+		BorderColor     respjson.Field
+		BorderSize      respjson.Field
+		If              respjson.Field
+		Locales         respjson.Field
+		Loop            respjson.Field
+		Padding         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ElementalListItemNode) RawJSON() string { return r.JSON.raw }
+func (r *ElementalListItemNode) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ElementalListItemNode to a ElementalListItemNodeParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ElementalListItemNodeParam.Overrides()
+func (r ElementalListItemNode) ToParam() ElementalListItemNodeParam {
+	return param.Override[ElementalListItemNodeParam](json.RawMessage(r.RawJSON()))
+}
+
+type ElementalListItemNodeType string
+
+const (
+	ElementalListItemNodeTypeListItem ElementalListItemNodeType = "list-item"
+)
+
+// One item of a list.
+//
+// The properties Elements, Type are required.
+type ElementalListItemNodeParam struct {
+	// The item's content: inline runs (`string`, `link` or `img`, as in a text
+	// element's `elements`), and optionally a nested `list`.
+	Elements []map[string]any `json:"elements,omitzero" api:"required"`
+	// Any of "list-item".
+	Type            ElementalListItemNodeType `json:"type,omitzero" api:"required"`
+	ID              param.Opt[string]         `json:"id,omitzero"`
+	BackgroundColor param.Opt[string]         `json:"background_color,omitzero"`
+	BorderColor     param.Opt[string]         `json:"border_color,omitzero"`
+	BorderSize      param.Opt[string]         `json:"border_size,omitzero"`
+	// A condition that decides whether the item renders.
+	If param.Opt[string] `json:"if,omitzero"`
+	// A data path to repeat the item for each entry of.
+	Loop    param.Opt[string] `json:"loop,omitzero"`
+	Padding param.Opt[string] `json:"padding,omitzero"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales LocalesParam `json:"locales,omitzero"`
+	paramObj
+}
+
+func (r ElementalListItemNodeParam) MarshalJSON() (data []byte, err error) {
+	type shadow ElementalListItemNodeParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ElementalListItemNodeParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+type ElementalListNode struct {
+	// The list's items.
+	Elements []ElementalListItemNode `json:"elements" api:"required"`
+	// Whether the list is numbered (`ordered`) or bulleted (`unordered`).
+	//
+	// Any of "ordered", "unordered".
+	ListType string `json:"list_type" api:"required"`
+	// CSS px font size for the whole list, e.g. `16px`. Email only.
+	FontSize string `json:"font_size" api:"nullable"`
+	// A link URL for the bullet image.
+	ImgHref string `json:"imgHref" api:"nullable"`
+	// The URL of an image to use as the bullet.
+	ImgSrc string `json:"imgSrc" api:"nullable"`
+	// CSS line height for the whole list, as a px value or a unitless multiplier, e.g.
+	// `24px` or `1.5`. Email only.
+	LineHeight string `json:"line_height" api:"nullable"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales Locales `json:"locales" api:"nullable"`
+	// CSS padding for the list.
+	Padding string `json:"padding" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Elements    respjson.Field
+		ListType    respjson.Field
+		FontSize    respjson.Field
+		ImgHref     respjson.Field
+		ImgSrc      respjson.Field
+		LineHeight  respjson.Field
+		Locales     respjson.Field
+		Padding     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	ElementalBaseNode
+}
+
+// Returns the unmodified JSON received from the API
+func (r ElementalListNode) RawJSON() string { return r.JSON.raw }
+func (r *ElementalListNode) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ElementalListNode to a ElementalListNodeParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ElementalListNodeParam.Overrides()
+func (r ElementalListNode) ToParam() ElementalListNodeParam {
+	return param.Override[ElementalListNodeParam](json.RawMessage(r.RawJSON()))
+}
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+type ElementalListNodeParam struct {
+	// The list's items.
+	Elements []ElementalListItemNodeParam `json:"elements,omitzero" api:"required"`
+	// Whether the list is numbered (`ordered`) or bulleted (`unordered`).
+	ListType string `json:"list_type,omitzero" api:"required"`
+	// CSS px font size for the whole list, e.g. `16px`. Email only.
+	FontSize param.Opt[string] `json:"font_size,omitzero"`
+	// A link URL for the bullet image.
+	ImgHref param.Opt[string] `json:"imgHref,omitzero"`
+	// The URL of an image to use as the bullet.
+	ImgSrc param.Opt[string] `json:"imgSrc,omitzero"`
+	// CSS line height for the whole list, as a px value or a unitless multiplier, e.g.
+	// `24px` or `1.5`. Email only.
+	LineHeight param.Opt[string] `json:"line_height,omitzero"`
+	// Region specific content. See
+	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
+	// for more details.
+	Locales LocalesParam `json:"locales,omitzero"`
+	// CSS padding for the list.
+	Padding param.Opt[string] `json:"padding,omitzero"`
+	ElementalBaseNodeParam
+}
+
+func (r ElementalListNodeParam) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*ElementalListNodeParam
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+type ElementalListNodeWithType struct {
+	// Any of "list".
+	Type string `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	ElementalListNode
+}
+
+// Returns the unmodified JSON received from the API
+func (r ElementalListNodeWithType) RawJSON() string { return r.JSON.raw }
+func (r *ElementalListNodeWithType) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ElementalListNodeWithType to a
+// ElementalListNodeWithTypeParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ElementalListNodeWithTypeParam.Overrides()
+func (r ElementalListNodeWithType) ToParam() ElementalListNodeWithTypeParam {
+	return param.Override[ElementalListNodeWithTypeParam](json.RawMessage(r.RawJSON()))
+}
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+type ElementalListNodeWithTypeParam struct {
+	Type string `json:"type,omitzero"`
+	ElementalListNodeParam
+}
+
+func (r ElementalListNodeWithTypeParam) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*ElementalListNodeWithTypeParam
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
 // which will be used as the title for channels that support it. Unlike other
@@ -1256,7 +1504,8 @@ func (r ElementalMetaNodeWithTypeParam) MarshalJSON() (data []byte, err error) {
 // [ElementalTextNodeWithType], [ElementalMetaNodeWithType],
 // [ElementalChannelNodeWithType], [ElementalImageNodeWithType],
 // [ElementalActionNodeWithType], [ElementalDividerNodeWithType],
-// [ElementalQuoteNodeWithType], [ElementalHTMLNodeWithType].
+// [ElementalQuoteNodeWithType], [ElementalListNodeWithType],
+// [ElementalHTMLNodeWithType].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ElementalNodeUnion struct {
@@ -1264,16 +1513,20 @@ type ElementalNodeUnion struct {
 	// This field is from variant [ElementalTextNodeWithType],
 	// [ElementalChannelNodeWithType], [ElementalImageNodeWithType],
 	// [ElementalActionNodeWithType], [ElementalDividerNodeWithType],
-	// [ElementalQuoteNodeWithType], [ElementalHTMLNodeWithType].
+	// [ElementalQuoteNodeWithType], [ElementalListNodeWithType],
+	// [ElementalHTMLNodeWithType].
 	If    string `json:"if"`
 	Loop  string `json:"loop"`
 	Ref   string `json:"ref"`
 	Align string `json:"align"`
 	// This field is from variant [ElementalTextNodeWithType].
-	Bold     string `json:"bold"`
-	Color    string `json:"color"`
-	Content  string `json:"content"`
-	FontSize string `json:"font_size"`
+	Bold    string `json:"bold"`
+	Color   string `json:"color"`
+	Content string `json:"content"`
+	// This field is a union of [[]ElementalTextContent],
+	// [[]ElementalNodeNonChannelUnion], [[]ElementalListItemNode]
+	Elements ElementalNodeUnionElements `json:"elements"`
+	FontSize string                     `json:"font_size"`
 	// This field is from variant [ElementalTextNodeWithType].
 	Format string `json:"format"`
 	// This field is from variant [ElementalTextNodeWithType].
@@ -1293,8 +1546,8 @@ type ElementalNodeUnion struct {
 	// This field is from variant [ElementalChannelNodeWithType].
 	Channel string `json:"channel"`
 	// This field is from variant [ElementalChannelNodeWithType].
-	Elements []ElementalNodeNonChannelUnion `json:"elements"`
-	Padding  string                         `json:"padding"`
+	FontFamily string `json:"font_family"`
+	Padding    string `json:"padding"`
 	// This field is from variant [ElementalChannelNodeWithType].
 	Raw map[string]any `json:"raw"`
 	// This field is from variant [ElementalImageNodeWithType].
@@ -1316,7 +1569,13 @@ type ElementalNodeUnion struct {
 	DisableTracking bool `json:"disable_tracking"`
 	// This field is from variant [ElementalActionNodeWithType].
 	Style string `json:"style"`
-	JSON  struct {
+	// This field is from variant [ElementalListNodeWithType].
+	ListType string `json:"list_type"`
+	// This field is from variant [ElementalListNodeWithType].
+	ImgHref string `json:"imgHref"`
+	// This field is from variant [ElementalListNodeWithType].
+	ImgSrc string `json:"imgSrc"`
+	JSON   struct {
 		Channels        respjson.Field
 		If              respjson.Field
 		Loop            respjson.Field
@@ -1325,6 +1584,7 @@ type ElementalNodeUnion struct {
 		Bold            respjson.Field
 		Color           respjson.Field
 		Content         respjson.Field
+		Elements        respjson.Field
 		FontSize        respjson.Field
 		Format          respjson.Field
 		Italic          respjson.Field
@@ -1336,7 +1596,7 @@ type ElementalNodeUnion struct {
 		Type            respjson.Field
 		Title           respjson.Field
 		Channel         respjson.Field
-		Elements        respjson.Field
+		FontFamily      respjson.Field
 		Padding         respjson.Field
 		Raw             respjson.Field
 		Src             respjson.Field
@@ -1350,6 +1610,9 @@ type ElementalNodeUnion struct {
 		BorderRadius    respjson.Field
 		DisableTracking respjson.Field
 		Style           respjson.Field
+		ListType        respjson.Field
+		ImgHref         respjson.Field
+		ImgSrc          respjson.Field
 		raw             string
 	} `json:"-"`
 }
@@ -1389,6 +1652,11 @@ func (u ElementalNodeUnion) AsElementalQuoteNodeWithType() (v ElementalQuoteNode
 	return
 }
 
+func (u ElementalNodeUnion) AsElementalListNodeWithType() (v ElementalListNodeWithType) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u ElementalNodeUnion) AsElementalHTMLNodeWithType() (v ElementalHTMLNodeWithType) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -1398,6 +1666,38 @@ func (u ElementalNodeUnion) AsElementalHTMLNodeWithType() (v ElementalHTMLNodeWi
 func (u ElementalNodeUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *ElementalNodeUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ElementalNodeUnionElements is an implicit subunion of [ElementalNodeUnion].
+// ElementalNodeUnionElements provides convenient access to the sub-properties of
+// the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ElementalNodeUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfElementalTextContentArray OfElementalNodeNonChannelArray
+// OfElementalListItemNodeArray]
+type ElementalNodeUnionElements struct {
+	// This field will be present if the value is a [[]ElementalTextContent] instead of
+	// an object.
+	OfElementalTextContentArray []ElementalTextContent `json:",inline"`
+	// This field will be present if the value is a [[]ElementalNodeNonChannelUnion]
+	// instead of an object.
+	OfElementalNodeNonChannelArray []ElementalNodeNonChannelUnion `json:",inline"`
+	// This field will be present if the value is a [[]ElementalListItemNode] instead
+	// of an object.
+	OfElementalListItemNodeArray []ElementalListItemNode `json:",inline"`
+	JSON                         struct {
+		OfElementalTextContentArray    respjson.Field
+		OfElementalNodeNonChannelArray respjson.Field
+		OfElementalListItemNodeArray   respjson.Field
+		raw                            string
+	} `json:"-"`
+}
+
+func (r *ElementalNodeUnionElements) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1429,6 +1729,13 @@ func ElementalNodeParamOfElementalQuoteNodeWithType(content string) ElementalNod
 	return ElementalNodeUnionParam{OfElementalQuoteNodeWithType: &variant}
 }
 
+func ElementalNodeParamOfElementalListNodeWithType(elements []ElementalListItemNodeParam, listType string) ElementalNodeUnionParam {
+	var variant ElementalListNodeWithTypeParam
+	variant.Elements = elements
+	variant.ListType = listType
+	return ElementalNodeUnionParam{OfElementalListNodeWithType: &variant}
+}
+
 func ElementalNodeParamOfElementalHTMLNodeWithType(content string) ElementalNodeUnionParam {
 	var variant ElementalHTMLNodeWithTypeParam
 	variant.Content = content
@@ -1446,6 +1753,7 @@ type ElementalNodeUnionParam struct {
 	OfElementalActionNodeWithType  *ElementalActionNodeWithTypeParam  `json:",omitzero,inline"`
 	OfElementalDividerNodeWithType *ElementalDividerNodeWithTypeParam `json:",omitzero,inline"`
 	OfElementalQuoteNodeWithType   *ElementalQuoteNodeWithTypeParam   `json:",omitzero,inline"`
+	OfElementalListNodeWithType    *ElementalListNodeWithTypeParam    `json:",omitzero,inline"`
 	OfElementalHTMLNodeWithType    *ElementalHTMLNodeWithTypeParam    `json:",omitzero,inline"`
 	paramUnion
 }
@@ -1458,6 +1766,7 @@ func (u ElementalNodeUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfElementalActionNodeWithType,
 		u.OfElementalDividerNodeWithType,
 		u.OfElementalQuoteNodeWithType,
+		u.OfElementalListNodeWithType,
 		u.OfElementalHTMLNodeWithType)
 }
 func (u *ElementalNodeUnionParam) UnmarshalJSON(data []byte) error {
@@ -1479,6 +1788,8 @@ func (u *ElementalNodeUnionParam) asAny() any {
 		return u.OfElementalDividerNodeWithType
 	} else if !param.IsOmitted(u.OfElementalQuoteNodeWithType) {
 		return u.OfElementalQuoteNodeWithType
+	} else if !param.IsOmitted(u.OfElementalListNodeWithType) {
+		return u.OfElementalListNodeWithType
 	} else if !param.IsOmitted(u.OfElementalHTMLNodeWithType) {
 		return u.OfElementalHTMLNodeWithType
 	}
@@ -1542,9 +1853,9 @@ func (u ElementalNodeUnionParam) GetChannel() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetElements() []ElementalNodeNonChannelUnionParam {
-	if vt := u.OfElementalChannelNodeWithType; vt != nil {
-		return vt.Elements
+func (u ElementalNodeUnionParam) GetFontFamily() *string {
+	if vt := u.OfElementalChannelNodeWithType; vt != nil && vt.FontFamily.Valid() {
+		return &vt.FontFamily.Value
 	}
 	return nil
 }
@@ -1622,6 +1933,30 @@ func (u ElementalNodeUnionParam) GetStyle() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetListType() *string {
+	if vt := u.OfElementalListNodeWithType; vt != nil {
+		return &vt.ListType
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetImgHref() *string {
+	if vt := u.OfElementalListNodeWithType; vt != nil && vt.ImgHref.Valid() {
+		return &vt.ImgHref.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetImgSrc() *string {
+	if vt := u.OfElementalListNodeWithType; vt != nil && vt.ImgSrc.Valid() {
+		return &vt.ImgSrc.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeUnionParam) GetIf() *string {
 	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
@@ -1634,6 +1969,8 @@ func (u ElementalNodeUnionParam) GetIf() *string {
 	} else if vt := u.OfElementalDividerNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
@@ -1657,6 +1994,8 @@ func (u ElementalNodeUnionParam) GetLoop() *string {
 		return &vt.Loop.Value
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.Loop.Valid() {
 		return &vt.Loop.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.Loop.Valid() {
+		return &vt.Loop.Value
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil && vt.Loop.Valid() {
 		return &vt.Loop.Value
 	}
@@ -1678,6 +2017,8 @@ func (u ElementalNodeUnionParam) GetRef() *string {
 	} else if vt := u.OfElementalDividerNodeWithType; vt != nil && vt.Ref.Valid() {
 		return &vt.Ref.Value
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.Ref.Valid() {
 		return &vt.Ref.Value
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil && vt.Ref.Valid() {
 		return &vt.Ref.Value
@@ -1733,6 +2074,8 @@ func (u ElementalNodeUnionParam) GetFontSize() *string {
 		return &vt.FontSize.Value
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.FontSize.Valid() {
 		return &vt.FontSize.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.FontSize.Valid() {
+		return &vt.FontSize.Value
 	}
 	return nil
 }
@@ -1744,6 +2087,8 @@ func (u ElementalNodeUnionParam) GetLineHeight() *string {
 	} else if vt := u.OfElementalChannelNodeWithType; vt != nil && vt.LineHeight.Valid() {
 		return &vt.LineHeight.Value
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.LineHeight.Valid() {
+		return &vt.LineHeight.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.LineHeight.Valid() {
 		return &vt.LineHeight.Value
 	}
 	return nil
@@ -1775,6 +2120,8 @@ func (u ElementalNodeUnionParam) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfElementalListNodeWithType; vt != nil {
+		return (*string)(&vt.Type)
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil {
 		return (*string)(&vt.Type)
 	}
@@ -1788,6 +2135,8 @@ func (u ElementalNodeUnionParam) GetPadding() *string {
 	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.Padding.Valid() {
 		return &vt.Padding.Value
 	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.Padding.Valid() {
 		return &vt.Padding.Value
 	}
 	return nil
@@ -1839,19 +2188,54 @@ func (u ElementalNodeUnionParam) GetChannels() []string {
 		return vt.Channels
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil {
 		return vt.Channels
+	} else if vt := u.OfElementalListNodeWithType; vt != nil {
+		return vt.Channels
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil {
 		return vt.Channels
 	}
 	return nil
 }
 
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ElementalNodeUnionParam) GetElements() (res elementalNodeUnionParamElements) {
+	if vt := u.OfElementalTextNodeWithType; vt != nil {
+		res.any = &vt.Elements
+	} else if vt := u.OfElementalChannelNodeWithType; vt != nil {
+		res.any = &vt.Elements
+	} else if vt := u.OfElementalListNodeWithType; vt != nil {
+		res.any = &vt.Elements
+	}
+	return
+}
+
+// Can have the runtime types [_[]ElementalTextContentParam],
+// [_[]ElementalNodeNonChannelUnionParam], [\*[]ElementalListItemNodeParam]
+type elementalNodeUnionParamElements struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *[]shared.ElementalTextContentParam:
+//	case *[]shared.ElementalNodeNonChannelUnionParam:
+//	case *[]shared.ElementalListItemNodeParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u elementalNodeUnionParamElements) AsAny() any { return u.any }
+
 // Returns a pointer to the underlying variant's Locales property, if present.
 func (u ElementalNodeUnionParam) GetLocales() LocalesParam {
 	if vt := u.OfElementalTextNodeWithType; vt != nil {
 		return vt.Locales
+	} else if vt := u.OfElementalChannelNodeWithType; vt != nil {
+		return vt.Locales
 	} else if vt := u.OfElementalActionNodeWithType; vt != nil {
 		return vt.Locales
 	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil {
+		return vt.Locales
+	} else if vt := u.OfElementalListNodeWithType; vt != nil {
 		return vt.Locales
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil {
 		return vt.Locales
@@ -1863,7 +2247,7 @@ func (u ElementalNodeUnionParam) GetLocales() LocalesParam {
 // [ElementalNodeNonChannelObject], [ElementalNodeNonChannelObject2],
 // [ElementalNodeNonChannelObject3], [ElementalNodeNonChannelObject4],
 // [ElementalNodeNonChannelObject5], [ElementalNodeNonChannelObject6],
-// [ElementalNodeNonChannelObject7].
+// [ElementalNodeNonChannelObject7], [ElementalNodeNonChannelObject8].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ElementalNodeNonChannelUnion struct {
@@ -1871,16 +2255,18 @@ type ElementalNodeNonChannelUnion struct {
 	// This field is from variant [ElementalNodeNonChannelObject],
 	// [ElementalNodeNonChannelObject3], [ElementalNodeNonChannelObject4],
 	// [ElementalNodeNonChannelObject5], [ElementalNodeNonChannelObject6],
-	// [ElementalNodeNonChannelObject7].
+	// [ElementalNodeNonChannelObject7], [ElementalNodeNonChannelObject8].
 	If    string `json:"if"`
 	Loop  string `json:"loop"`
 	Ref   string `json:"ref"`
 	Align string `json:"align"`
 	// This field is from variant [ElementalNodeNonChannelObject].
-	Bold     string `json:"bold"`
-	Color    string `json:"color"`
-	Content  string `json:"content"`
-	FontSize string `json:"font_size"`
+	Bold    string `json:"bold"`
+	Color   string `json:"color"`
+	Content string `json:"content"`
+	// This field is a union of [[]ElementalTextContent], [[]ElementalListItemNode]
+	Elements ElementalNodeNonChannelUnionElements `json:"elements"`
+	FontSize string                               `json:"font_size"`
 	// This field is from variant [ElementalNodeNonChannelObject].
 	Format string `json:"format"`
 	// This field is from variant [ElementalNodeNonChannelObject].
@@ -1917,7 +2303,13 @@ type ElementalNodeNonChannelUnion struct {
 	DisableTracking bool `json:"disable_tracking"`
 	// This field is from variant [ElementalNodeNonChannelObject4].
 	Style string `json:"style"`
-	JSON  struct {
+	// This field is from variant [ElementalNodeNonChannelObject7].
+	ListType string `json:"list_type"`
+	// This field is from variant [ElementalNodeNonChannelObject7].
+	ImgHref string `json:"imgHref"`
+	// This field is from variant [ElementalNodeNonChannelObject7].
+	ImgSrc string `json:"imgSrc"`
+	JSON   struct {
 		Channels        respjson.Field
 		If              respjson.Field
 		Loop            respjson.Field
@@ -1926,6 +2318,7 @@ type ElementalNodeNonChannelUnion struct {
 		Bold            respjson.Field
 		Color           respjson.Field
 		Content         respjson.Field
+		Elements        respjson.Field
 		FontSize        respjson.Field
 		Format          respjson.Field
 		Italic          respjson.Field
@@ -1948,6 +2341,9 @@ type ElementalNodeNonChannelUnion struct {
 		BorderRadius    respjson.Field
 		DisableTracking respjson.Field
 		Style           respjson.Field
+		ListType        respjson.Field
+		ImgHref         respjson.Field
+		ImgSrc          respjson.Field
 		raw             string
 	} `json:"-"`
 }
@@ -1987,10 +2383,42 @@ func (u ElementalNodeNonChannelUnion) AsElementalNodeNonChannelObject7() (v Elem
 	return
 }
 
+func (u ElementalNodeNonChannelUnion) AsElementalNodeNonChannelObject8() (v ElementalNodeNonChannelObject8) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u ElementalNodeNonChannelUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *ElementalNodeNonChannelUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ElementalNodeNonChannelUnionElements is an implicit subunion of
+// [ElementalNodeNonChannelUnion]. ElementalNodeNonChannelUnionElements provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ElementalNodeNonChannelUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfElementalTextContentArray OfElementalListItemNodeArray]
+type ElementalNodeNonChannelUnionElements struct {
+	// This field will be present if the value is a [[]ElementalTextContent] instead of
+	// an object.
+	OfElementalTextContentArray []ElementalTextContent `json:",inline"`
+	// This field will be present if the value is a [[]ElementalListItemNode] instead
+	// of an object.
+	OfElementalListItemNodeArray []ElementalListItemNode `json:",inline"`
+	JSON                         struct {
+		OfElementalTextContentArray  respjson.Field
+		OfElementalListItemNodeArray respjson.Field
+		raw                          string
+	} `json:"-"`
+}
+
+func (r *ElementalNodeNonChannelUnionElements) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2122,10 +2550,30 @@ func (r *ElementalNodeNonChannelObject6) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+type ElementalNodeNonChannelObject7 struct {
+	// Any of "list".
+	Type string `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	ElementalListNode
+}
+
+// Returns the unmodified JSON received from the API
+func (r ElementalNodeNonChannelObject7) RawJSON() string { return r.JSON.raw }
+func (r *ElementalNodeNonChannelObject7) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Raw HTML string inside an Elemental document. When rendering a message, this
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
-type ElementalNodeNonChannelObject7 struct {
+type ElementalNodeNonChannelObject8 struct {
 	// Any of "html".
 	Type string `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -2138,8 +2586,8 @@ type ElementalNodeNonChannelObject7 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r ElementalNodeNonChannelObject7) RawJSON() string { return r.JSON.raw }
-func (r *ElementalNodeNonChannelObject7) UnmarshalJSON(data []byte) error {
+func (r ElementalNodeNonChannelObject8) RawJSON() string { return r.JSON.raw }
+func (r *ElementalNodeNonChannelObject8) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2162,10 +2610,17 @@ func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject6(content string
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject6: &variant}
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject7(content string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject7(elements []ElementalListItemNodeParam, listType string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject7Param
-	variant.Content = content
+	variant.Elements = elements
+	variant.ListType = listType
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject7: &variant}
+}
+
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject8(content string) ElementalNodeNonChannelUnionParam {
+	var variant ElementalNodeNonChannelObject8Param
+	variant.Content = content
+	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject8: &variant}
 }
 
 // Only one field can be non-zero.
@@ -2179,6 +2634,7 @@ type ElementalNodeNonChannelUnionParam struct {
 	OfElementalNodeNonChannelObject5 *ElementalNodeNonChannelObject5Param `json:",omitzero,inline"`
 	OfElementalNodeNonChannelObject6 *ElementalNodeNonChannelObject6Param `json:",omitzero,inline"`
 	OfElementalNodeNonChannelObject7 *ElementalNodeNonChannelObject7Param `json:",omitzero,inline"`
+	OfElementalNodeNonChannelObject8 *ElementalNodeNonChannelObject8Param `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -2189,7 +2645,8 @@ func (u ElementalNodeNonChannelUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfElementalNodeNonChannelObject4,
 		u.OfElementalNodeNonChannelObject5,
 		u.OfElementalNodeNonChannelObject6,
-		u.OfElementalNodeNonChannelObject7)
+		u.OfElementalNodeNonChannelObject7,
+		u.OfElementalNodeNonChannelObject8)
 }
 func (u *ElementalNodeNonChannelUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -2210,6 +2667,8 @@ func (u *ElementalNodeNonChannelUnionParam) asAny() any {
 		return u.OfElementalNodeNonChannelObject6
 	} else if !param.IsOmitted(u.OfElementalNodeNonChannelObject7) {
 		return u.OfElementalNodeNonChannelObject7
+	} else if !param.IsOmitted(u.OfElementalNodeNonChannelObject8) {
+		return u.OfElementalNodeNonChannelObject8
 	}
 	return nil
 }
@@ -2327,6 +2786,30 @@ func (u ElementalNodeNonChannelUnionParam) GetStyle() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetListType() *string {
+	if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
+		return &vt.ListType
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetImgHref() *string {
+	if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.ImgHref.Valid() {
+		return &vt.ImgHref.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetImgSrc() *string {
+	if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.ImgSrc.Valid() {
+		return &vt.ImgSrc.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetIf() *string {
 	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
@@ -2339,6 +2822,8 @@ func (u ElementalNodeNonChannelUnionParam) GetIf() *string {
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.If.Valid() {
+		return &vt.If.Value
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil && vt.If.Valid() {
 		return &vt.If.Value
 	}
 	return nil
@@ -2360,6 +2845,8 @@ func (u ElementalNodeNonChannelUnionParam) GetLoop() *string {
 		return &vt.Loop.Value
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.Loop.Valid() {
 		return &vt.Loop.Value
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil && vt.Loop.Valid() {
+		return &vt.Loop.Value
 	}
 	return nil
 }
@@ -2379,6 +2866,8 @@ func (u ElementalNodeNonChannelUnionParam) GetRef() *string {
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.Ref.Valid() {
 		return &vt.Ref.Value
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.Ref.Valid() {
+		return &vt.Ref.Value
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil && vt.Ref.Valid() {
 		return &vt.Ref.Value
 	}
 	return nil
@@ -2416,7 +2905,7 @@ func (u ElementalNodeNonChannelUnionParam) GetContent() *string {
 		return (*string)(&vt.Content)
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil {
 		return (*string)(&vt.Content)
-	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil {
 		return (*string)(&vt.Content)
 	}
 	return nil
@@ -2430,6 +2919,8 @@ func (u ElementalNodeNonChannelUnionParam) GetFontSize() *string {
 		return &vt.FontSize.Value
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.FontSize.Valid() {
 		return &vt.FontSize.Value
+	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.FontSize.Valid() {
+		return &vt.FontSize.Value
 	}
 	return nil
 }
@@ -2439,6 +2930,8 @@ func (u ElementalNodeNonChannelUnionParam) GetLineHeight() *string {
 	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.LineHeight.Valid() {
 		return &vt.LineHeight.Value
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.LineHeight.Valid() {
+		return &vt.LineHeight.Value
+	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.LineHeight.Valid() {
 		return &vt.LineHeight.Value
 	}
 	return nil
@@ -2469,6 +2962,8 @@ func (u ElementalNodeNonChannelUnionParam) GetType() *string {
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -2510,6 +3005,8 @@ func (u ElementalNodeNonChannelUnionParam) GetPadding() *string {
 		return &vt.Padding.Value
 	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.Padding.Valid() {
 		return &vt.Padding.Value
+	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
 	}
 	return nil
 }
@@ -2530,9 +3027,37 @@ func (u ElementalNodeNonChannelUnionParam) GetChannels() []string {
 		return vt.Channels
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
 		return vt.Channels
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil {
+		return vt.Channels
 	}
 	return nil
 }
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ElementalNodeNonChannelUnionParam) GetElements() (res elementalNodeNonChannelUnionParamElements) {
+	if vt := u.OfElementalNodeNonChannelObject; vt != nil {
+		res.any = &vt.Elements
+	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
+		res.any = &vt.Elements
+	}
+	return
+}
+
+// Can have the runtime types [_[]ElementalTextContentParam],
+// [_[]ElementalListItemNodeParam]
+type elementalNodeNonChannelUnionParamElements struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *[]shared.ElementalTextContentParam:
+//	case *[]shared.ElementalListItemNodeParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u elementalNodeNonChannelUnionParamElements) AsAny() any { return u.any }
 
 // Returns a pointer to the underlying variant's Locales property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetLocales() LocalesParam {
@@ -2543,6 +3068,8 @@ func (u ElementalNodeNonChannelUnionParam) GetLocales() LocalesParam {
 	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil {
 		return vt.Locales
 	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil {
+		return vt.Locales
+	} else if vt := u.OfElementalNodeNonChannelObject8; vt != nil {
 		return vt.Locales
 	}
 	return nil
@@ -2636,17 +3163,32 @@ func (r ElementalNodeNonChannelObject6Param) MarshalJSON() (data []byte, err err
 	return param.MarshalObject(r, shadow{&r, false})
 }
 
-// Raw HTML string inside an Elemental document. When rendering a message, this
-// node is turned into output only for the email channel; for other channels it
-// produces no blocks.
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
 type ElementalNodeNonChannelObject7Param struct {
 	Type string `json:"type,omitzero"`
-	ElementalHTMLNodeParam
+	ElementalListNodeParam
 }
 
 func (r ElementalNodeNonChannelObject7Param) MarshalJSON() (data []byte, err error) {
 	type shadow struct {
 		*ElementalNodeNonChannelObject7Param
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+// Raw HTML string inside an Elemental document. When rendering a message, this
+// node is turned into output only for the email channel; for other channels it
+// produces no blocks.
+type ElementalNodeNonChannelObject8Param struct {
+	Type string `json:"type,omitzero"`
+	ElementalHTMLNodeParam
+}
+
+func (r ElementalNodeNonChannelObject8Param) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*ElementalNodeNonChannelObject8Param
 		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
 	}
 	return param.MarshalObject(r, shadow{&r, false})
@@ -2777,6 +3319,117 @@ func (r ElementalQuoteNodeWithTypeParam) MarshalJSON() (data []byte, err error) 
 	return param.MarshalObject(r, shadow{&r, false})
 }
 
+// One inline run of a text element: a `string` with `content`, a `link` with
+// `content` and `href`, or an `img` with `src`. Style fields apply to the run.
+type ElementalTextContent struct {
+	// Any of "string", "link", "img".
+	Type ElementalTextContentType `json:"type" api:"required"`
+	// Alternate text for an `img`.
+	AltText string `json:"alt_text"`
+	Bold    bool   `json:"bold"`
+	// CSS color of the run's text.
+	Color string `json:"color"`
+	// The run's text. Required for `string` and `link`.
+	Content string `json:"content"`
+	// Turns off click tracking for a `link` or `img`.
+	DisableTracking bool `json:"disable_tracking"`
+	// CSS font size of the run's text, such as `16px`.
+	FontSize string `json:"font_size"`
+	// CSS background color behind the run's text.
+	Highlight string `json:"highlight"`
+	// The URL a `link` (required) or an `img` opens.
+	Href   string `json:"href"`
+	Italic bool   `json:"italic"`
+	// The image URL. Required for `img`.
+	Src           string `json:"src"`
+	Strikethrough bool   `json:"strikethrough"`
+	Underline     bool   `json:"underline"`
+	// CSS width for an `img`, such as `50px`.
+	Width string `json:"width"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type            respjson.Field
+		AltText         respjson.Field
+		Bold            respjson.Field
+		Color           respjson.Field
+		Content         respjson.Field
+		DisableTracking respjson.Field
+		FontSize        respjson.Field
+		Highlight       respjson.Field
+		Href            respjson.Field
+		Italic          respjson.Field
+		Src             respjson.Field
+		Strikethrough   respjson.Field
+		Underline       respjson.Field
+		Width           respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ElementalTextContent) RawJSON() string { return r.JSON.raw }
+func (r *ElementalTextContent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ElementalTextContent to a ElementalTextContentParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ElementalTextContentParam.Overrides()
+func (r ElementalTextContent) ToParam() ElementalTextContentParam {
+	return param.Override[ElementalTextContentParam](json.RawMessage(r.RawJSON()))
+}
+
+type ElementalTextContentType string
+
+const (
+	ElementalTextContentTypeString ElementalTextContentType = "string"
+	ElementalTextContentTypeLink   ElementalTextContentType = "link"
+	ElementalTextContentTypeImg    ElementalTextContentType = "img"
+)
+
+// One inline run of a text element: a `string` with `content`, a `link` with
+// `content` and `href`, or an `img` with `src`. Style fields apply to the run.
+//
+// The property Type is required.
+type ElementalTextContentParam struct {
+	// Any of "string", "link", "img".
+	Type ElementalTextContentType `json:"type,omitzero" api:"required"`
+	// Alternate text for an `img`.
+	AltText param.Opt[string] `json:"alt_text,omitzero"`
+	Bold    param.Opt[bool]   `json:"bold,omitzero"`
+	// CSS color of the run's text.
+	Color param.Opt[string] `json:"color,omitzero"`
+	// The run's text. Required for `string` and `link`.
+	Content param.Opt[string] `json:"content,omitzero"`
+	// Turns off click tracking for a `link` or `img`.
+	DisableTracking param.Opt[bool] `json:"disable_tracking,omitzero"`
+	// CSS font size of the run's text, such as `16px`.
+	FontSize param.Opt[string] `json:"font_size,omitzero"`
+	// CSS background color behind the run's text.
+	Highlight param.Opt[string] `json:"highlight,omitzero"`
+	// The URL a `link` (required) or an `img` opens.
+	Href   param.Opt[string] `json:"href,omitzero"`
+	Italic param.Opt[bool]   `json:"italic,omitzero"`
+	// The image URL. Required for `img`.
+	Src           param.Opt[string] `json:"src,omitzero"`
+	Strikethrough param.Opt[bool]   `json:"strikethrough,omitzero"`
+	Underline     param.Opt[bool]   `json:"underline,omitzero"`
+	// CSS width for an `img`, such as `50px`.
+	Width param.Opt[string] `json:"width,omitzero"`
+	paramObj
+}
+
+func (r ElementalTextContentParam) MarshalJSON() (data []byte, err error) {
+	type shadow ElementalTextContentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ElementalTextContentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Represents a body of text to be rendered inside of the notification.
 type ElementalTextNode struct {
 	// Text alignment.
@@ -2790,6 +3443,10 @@ type ElementalTextNode struct {
 	// The text content displayed in the notification. Either this field must be
 	// specified, or the elements field
 	Content string `json:"content"`
+	// The text as inline runs (string, link and img), each with its own styling. Set
+	// this, `content`, or both. When both are set, Courier uses `elements` and ignores
+	// `content`.
+	Elements []ElementalTextContent `json:"elements" api:"nullable"`
 	// CSS px font size for this text block, e.g. `16px`. Overrides the size of the
 	// `text_style` preset. Email only.
 	FontSize string `json:"font_size" api:"nullable"`
@@ -2818,6 +3475,7 @@ type ElementalTextNode struct {
 		Bold          respjson.Field
 		Color         respjson.Field
 		Content       respjson.Field
+		Elements      respjson.Field
 		FontSize      respjson.Field
 		Format        respjson.Field
 		Italic        respjson.Field
@@ -2858,6 +3516,10 @@ type ElementalTextNodeParam struct {
 	// The text content displayed in the notification. Either this field must be
 	// specified, or the elements field
 	Content param.Opt[string] `json:"content,omitzero"`
+	// The text as inline runs (string, link and img), each with its own styling. Set
+	// this, `content`, or both. When both are set, Courier uses `elements` and ignores
+	// `content`.
+	Elements []ElementalTextContentParam `json:"elements,omitzero"`
 	// CSS px font size for this text block, e.g. `16px`. Overrides the size of the
 	// `text_style` preset. Email only.
 	FontSize param.Opt[string] `json:"font_size,omitzero"`
@@ -2945,9 +3607,11 @@ type FilterConfig struct {
 	// The attribute path from the user profile to filter on. Required for single
 	// filter conditions, not used for nested filter groups.
 	Path string `json:"path"`
-	// The value to compare against. Required for single filter conditions, not used
+	// The value to compare against: a string, number or boolean. Send numbers and
+	// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+	// `"true"` doesn't match `true`. Required for single filter conditions, not used
 	// for nested filter groups.
-	Value string `json:"value"`
+	Value FilterValueUnion `json:"value"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Operator    respjson.Field
@@ -2987,12 +3651,14 @@ type FilterConfigParam struct {
 	// The attribute path from the user profile to filter on. Required for single
 	// filter conditions, not used for nested filter groups.
 	Path param.Opt[string] `json:"path,omitzero"`
-	// The value to compare against. Required for single filter conditions, not used
-	// for nested filter groups.
-	Value param.Opt[string] `json:"value,omitzero"`
 	// Nested filter rules to combine with AND/OR. Required for nested filter groups,
 	// not used for single filter conditions.
 	Filters []FilterConfigParam `json:"filters,omitzero"`
+	// The value to compare against: a string, number or boolean. Send numbers and
+	// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+	// `"true"` doesn't match `true`. Required for single filter conditions, not used
+	// for nested filter groups.
+	Value FilterValueUnionParam `json:"value,omitzero"`
 	paramObj
 }
 
@@ -3002,6 +3668,87 @@ func (r FilterConfigParam) MarshalJSON() (data []byte, err error) {
 }
 func (r *FilterConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// FilterValueUnion contains all possible properties and values from [string],
+// [float64], [bool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfFloat OfBool]
+type FilterValueUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [float64] instead of an object.
+	OfFloat float64 `json:",inline"`
+	// This field will be present if the value is a [bool] instead of an object.
+	OfBool bool `json:",inline"`
+	JSON   struct {
+		OfString respjson.Field
+		OfFloat  respjson.Field
+		OfBool   respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u FilterValueUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FilterValueUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FilterValueUnion) AsBool() (v bool) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u FilterValueUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *FilterValueUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this FilterValueUnion to a FilterValueUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// FilterValueUnionParam.Overrides()
+func (r FilterValueUnion) ToParam() FilterValueUnionParam {
+	return param.Override[FilterValueUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type FilterValueUnionParam struct {
+	OfString param.Opt[string]  `json:",omitzero,inline"`
+	OfFloat  param.Opt[float64] `json:",omitzero,inline"`
+	OfBool   param.Opt[bool]    `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u FilterValueUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfFloat, u.OfBool)
+}
+func (u *FilterValueUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *FilterValueUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfFloat) {
+		return &u.OfFloat.Value
+	} else if !param.IsOmitted(u.OfBool) {
+		return &u.OfBool.Value
+	}
+	return nil
 }
 
 // The properties Operator, Path, Value are required.
@@ -3070,11 +3817,27 @@ func (r *ListRecipientParam) UnmarshalJSON(data []byte) error {
 
 type Locales map[string]Locale
 
+// One element's content for one locale. Set the fields of the element being
+// localized: `content` for text, quote and html, `title` for meta, `href` and
+// `src` for action and image, and `elements` or `raw` for channel, list and
+// list-item.
 type Locale struct {
-	Content string `json:"content" api:"required"`
+	Content string `json:"content" api:"nullable"`
+	// The elements to render for this locale instead of the element's own.
+	Elements []map[string]any `json:"elements" api:"nullable"`
+	Href     string           `json:"href" api:"nullable"`
+	// Raw provider content for this locale instead of the channel's own.
+	Raw   map[string]any `json:"raw" api:"nullable"`
+	Src   string         `json:"src" api:"nullable"`
+	Title string         `json:"title" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Content     respjson.Field
+		Elements    respjson.Field
+		Href        respjson.Field
+		Raw         respjson.Field
+		Src         respjson.Field
+		Title       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -3088,9 +3851,19 @@ func (r *Locale) UnmarshalJSON(data []byte) error {
 
 type LocalesParam map[string]LocaleParam
 
-// The property Content is required.
+// One element's content for one locale. Set the fields of the element being
+// localized: `content` for text, quote and html, `title` for meta, `href` and
+// `src` for action and image, and `elements` or `raw` for channel, list and
+// list-item.
 type LocaleParam struct {
-	Content string `json:"content" api:"required"`
+	Content param.Opt[string] `json:"content,omitzero"`
+	Href    param.Opt[string] `json:"href,omitzero"`
+	Src     param.Opt[string] `json:"src,omitzero"`
+	Title   param.Opt[string] `json:"title,omitzero"`
+	// The elements to render for this locale instead of the element's own.
+	Elements []map[string]any `json:"elements,omitzero"`
+	// Raw provider content for this locale instead of the channel's own.
+	Raw map[string]any `json:"raw,omitzero"`
 	paramObj
 }
 
