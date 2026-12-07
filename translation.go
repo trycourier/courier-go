@@ -57,6 +57,10 @@ func (r *TranslationService) Get(ctx context.Context, locale string, query Trans
 
 // Uploads the translation strings for one domain and locale. Courier uses them to
 // render localized content for recipients in that locale.
+//
+// This replaces the whole `.po` file for the locale: any string left out of the
+// body is removed. To add or change one string, retrieve the current file first
+// and send it back with your change.
 func (r *TranslationService) Update(ctx context.Context, locale string, params TranslationUpdateParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

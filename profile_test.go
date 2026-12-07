@@ -90,6 +90,7 @@ func TestProfileUpdate(t *testing.T) {
 			Patch: []courier.ProfileUpdateParamsPatch{{
 				Op:    "replace",
 				Path:  "/email",
+				From:  courier.String("from"),
 				Value: "jdoe@example.com",
 			}},
 		},

@@ -32,6 +32,8 @@ func TestAutomationInvokeInvokeAdHocWithOptionalParams(t *testing.T) {
 				OfAutomationDelayStep: &courier.AutomationInvokeInvokeAdHocParamsAutomationStepAutomationDelayStep{
 					Action:   "delay",
 					Duration: courier.String("duration"),
+					If:       courier.String("if"),
+					Ref:      courier.String("ref"),
 					Until:    courier.String("20240408T080910.123"),
 				},
 			}, {
@@ -41,10 +43,17 @@ func TestAutomationInvokeInvokeAdHocWithOptionalParams(t *testing.T) {
 					Data: map[string]any{
 						"foo": "bar",
 					},
+					IdempotencyExpiry: courier.String("idempotency_expiry"),
+					IdempotencyKey:    courier.String("idempotency_key"),
+					If:                courier.String("if"),
+					Override: map[string]any{
+						"foo": "bar",
+					},
 					Profile: map[string]any{
 						"foo": "bar",
 					},
 					Recipient: courier.String("recipient"),
+					Ref:       courier.String("ref"),
 					Template:  courier.String("64TP5HKPFTM8VTK1Y75SJDQX9JK0"),
 				},
 			}},

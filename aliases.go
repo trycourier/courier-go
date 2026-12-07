@@ -48,25 +48,14 @@ type AudienceFilterPath = shared.AudienceFilterPath
 // Equals "account_id"
 const AudienceFilterPathAccountID = shared.AudienceFilterPathAccountID
 
-// Filter configuration for audience membership containing an array of filter rules
+// The audience's filter: a group of rules (`operator` and `filters`), or a single
+// condition (`operator`, `path` and `value`).
 //
 // This is an alias to an internal type.
 type AudienceFilterConfig = shared.AudienceFilterConfig
 
-// The logical operator (AND/OR) combining the rules in `filters`. Required when
-// `filters` contains more than one rule. If omitted, the top-level `operator`
-// field on the request is used instead.
-//
-// This is an alias to an internal type.
-type AudienceFilterConfigOperator = shared.AudienceFilterConfigOperator
-
-// Equals "AND"
-const AudienceFilterConfigOperatorAnd = shared.AudienceFilterConfigOperatorAnd
-
-// Equals "OR"
-const AudienceFilterConfigOperatorOr = shared.AudienceFilterConfigOperatorOr
-
-// Filter configuration for audience membership containing an array of filter rules
+// The audience's filter: a group of rules (`operator` and `filters`), or a single
+// condition (`operator`, `path` and `value`).
 //
 // This is an alias to an internal type.
 type AudienceFilterConfigParam = shared.AudienceFilterConfigParam
@@ -309,6 +298,46 @@ type ElementalImageNodeWithType = shared.ElementalImageNodeWithType
 // This is an alias to an internal type.
 type ElementalImageNodeWithTypeParam = shared.ElementalImageNodeWithTypeParam
 
+// One item of a list.
+//
+// This is an alias to an internal type.
+type ElementalListItemNode = shared.ElementalListItemNode
+
+// This is an alias to an internal type.
+type ElementalListItemNodeType = shared.ElementalListItemNodeType
+
+// Equals "list-item"
+const ElementalListItemNodeTypeListItem = shared.ElementalListItemNodeTypeListItem
+
+// One item of a list.
+//
+// This is an alias to an internal type.
+type ElementalListItemNodeParam = shared.ElementalListItemNodeParam
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalListNode = shared.ElementalListNode
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalListNodeParam = shared.ElementalListNodeParam
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalListNodeWithType = shared.ElementalListNodeWithType
+
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalListNodeWithTypeParam = shared.ElementalListNodeWithTypeParam
+
 // The meta element contains information describing the notification that may be
 // used by a particular channel or provider. One important field is the title field
 // which will be used as the title for channels that support it. Unlike other
@@ -397,12 +426,18 @@ type ElementalNodeNonChannelObject5 = shared.ElementalNodeNonChannelObject5
 // This is an alias to an internal type.
 type ElementalNodeNonChannelObject6 = shared.ElementalNodeNonChannelObject6
 
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalNodeNonChannelObject7 = shared.ElementalNodeNonChannelObject7
+
 // Raw HTML string inside an Elemental document. When rendering a message, this
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 //
 // This is an alias to an internal type.
-type ElementalNodeNonChannelObject7 = shared.ElementalNodeNonChannelObject7
+type ElementalNodeNonChannelObject8 = shared.ElementalNodeNonChannelObject8
 
 // Any Elemental node except a channel block. Channel elements are only valid as
 // top-level elements, so the `elements` nested inside one can never be another
@@ -446,12 +481,18 @@ type ElementalNodeNonChannelObject5Param = shared.ElementalNodeNonChannelObject5
 // This is an alias to an internal type.
 type ElementalNodeNonChannelObject6Param = shared.ElementalNodeNonChannelObject6Param
 
+// Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
+// `list-item`. Lists nest up to 5 levels deep.
+//
+// This is an alias to an internal type.
+type ElementalNodeNonChannelObject7Param = shared.ElementalNodeNonChannelObject7Param
+
 // Raw HTML string inside an Elemental document. When rendering a message, this
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 //
 // This is an alias to an internal type.
-type ElementalNodeNonChannelObject7Param = shared.ElementalNodeNonChannelObject7Param
+type ElementalNodeNonChannelObject8Param = shared.ElementalNodeNonChannelObject8Param
 
 // Renders a quote block.
 //
@@ -472,6 +513,30 @@ type ElementalQuoteNodeWithType = shared.ElementalQuoteNodeWithType
 //
 // This is an alias to an internal type.
 type ElementalQuoteNodeWithTypeParam = shared.ElementalQuoteNodeWithTypeParam
+
+// One inline run of a text element: a `string` with `content`, a `link` with
+// `content` and `href`, or an `img` with `src`. Style fields apply to the run.
+//
+// This is an alias to an internal type.
+type ElementalTextContent = shared.ElementalTextContent
+
+// This is an alias to an internal type.
+type ElementalTextContentType = shared.ElementalTextContentType
+
+// Equals "string"
+const ElementalTextContentTypeString = shared.ElementalTextContentTypeString
+
+// Equals "link"
+const ElementalTextContentTypeLink = shared.ElementalTextContentTypeLink
+
+// Equals "img"
+const ElementalTextContentTypeImg = shared.ElementalTextContentTypeImg
+
+// One inline run of a text element: a `string` with `content`, a `link` with
+// `content` and `href`, or an `img` with `src`. Style fields apply to the run.
+//
+// This is an alias to an internal type.
+type ElementalTextContentParam = shared.ElementalTextContentParam
 
 // Represents a body of text to be rendered inside of the notification.
 //
@@ -507,6 +572,22 @@ type FilterConfig = shared.FilterConfig
 // This is an alias to an internal type.
 type FilterConfigParam = shared.FilterConfigParam
 
+// The value to compare against: a string, number or boolean. Send numbers and
+// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+// `"true"` doesn't match `true`. Required for single filter conditions, not used
+// for nested filter groups.
+//
+// This is an alias to an internal type.
+type FilterValueUnion = shared.FilterValueUnion
+
+// The value to compare against: a string, number or boolean. Send numbers and
+// booleans as JSON numbers and booleans, because `EQ` compares types too, so
+// `"true"` doesn't match `true`. Required for single filter conditions, not used
+// for nested filter groups.
+//
+// This is an alias to an internal type.
+type FilterValueUnionParam = shared.FilterValueUnionParam
+
 // This is an alias to an internal type.
 type ListFilterParam = shared.ListFilterParam
 
@@ -541,6 +622,11 @@ type ListRecipientParam = shared.ListRecipientParam
 // This is an alias to an internal type.
 type Locales = shared.Locales
 
+// One element's content for one locale. Set the fields of the element being
+// localized: `content` for text, quote and html, `title` for meta, `href` and
+// `src` for action and image, and `elements` or `raw` for channel, list and
+// list-item.
+//
 // This is an alias to an internal type.
 type Locale = shared.Locale
 
@@ -551,6 +637,11 @@ type Locale = shared.Locale
 // This is an alias to an internal type.
 type LocalesParam = shared.LocalesParam
 
+// One element's content for one locale. Set the fields of the element being
+// localized: `content` for text, quote and html, `title` for meta, `href` and
+// `src` for action and image, and `elements` or `raw` for channel, list and
+// list-item.
+//
 // This is an alias to an internal type.
 type LocaleParam = shared.LocaleParam
 

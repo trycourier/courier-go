@@ -60,6 +60,10 @@ func (r *ListService) Get(ctx context.Context, listID string, opts ...option.Req
 
 // Creates or replaces a list from a name and preferences. Subscribers are managed
 // through the separate subscriptions endpoints.
+//
+// This replaces the list's name and preferences: a field left out of the body is
+// cleared. To change one field, retrieve the list first and send it back with your
+// change.
 func (r *ListService) Update(ctx context.Context, listID string, body ListUpdateParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

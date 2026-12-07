@@ -233,14 +233,19 @@ func (r *ProfileUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties Op, Path, Value are required.
+// One JSON Patch (RFC 6902) operation.
+//
+// The properties Op, Path are required.
 type ProfileUpdateParamsPatch struct {
-	// The operation to perform.
+	// The operation to perform: `add`, `remove`, `replace`, `move`, `copy` or `test`.
 	Op string `json:"op" api:"required"`
-	// The JSON path specifying the part of the profile to operate on.
+	// The JSON Pointer to the part of the profile to operate on, such as `/email`.
 	Path string `json:"path" api:"required"`
-	// The value for the operation.
-	Value string `json:"value" api:"required"`
+	// The JSON Pointer to copy or move from, for `move` and `copy`.
+	From param.Opt[string] `json:"from,omitzero"`
+	// The value for `add`, `replace` and `test`, as any JSON value: a string, number,
+	// boolean, object, array or null. `remove`, `move` and `copy` take no value.
+	Value any `json:"value,omitzero"`
 	paramObj
 }
 
