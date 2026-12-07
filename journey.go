@@ -1713,7 +1713,7 @@ type JourneyNodeBatch struct {
 	// Any of "batch".
 	Type string `json:"type" api:"required"`
 	// ISO 8601 duration. Quiet window that releases the batch when it elapses with no
-	// new contributing events. Must be less than `max_wait_period`.
+	// new contributing events. Can't be longer than `max_wait_period`.
 	WaitPeriod string `json:"wait_period" api:"required"`
 	ID         string `json:"id"`
 	// Optional partition key. Events with the same `category_key` are batched
@@ -2483,7 +2483,7 @@ type JourneyNodeBatchParam struct {
 	// Any of "batch".
 	Type string `json:"type,omitzero" api:"required"`
 	// ISO 8601 duration. Quiet window that releases the batch when it elapses with no
-	// new contributing events. Must be less than `max_wait_period`.
+	// new contributing events. Can't be longer than `max_wait_period`.
 	WaitPeriod string            `json:"wait_period" api:"required"`
 	ID         param.Opt[string] `json:"id,omitzero"`
 	// Optional partition key. Events with the same `category_key` are batched

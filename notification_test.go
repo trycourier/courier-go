@@ -66,7 +66,7 @@ func TestNotificationNewWithOptionalParams(t *testing.T) {
 			State: courier.NotificationTemplateCreateRequestStateDraft,
 		},
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-		XIdempotencyExpiration: courier.String("1785312000"),
+		XIdempotencyExpiration: courier.String("604800"),
 	})
 	if err != nil {
 		var apierr *courier.Error
@@ -240,7 +240,7 @@ func TestNotificationPublishWithOptionalParams(t *testing.T) {
 				Version: courier.String("v321669910225"),
 			},
 			IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-			XIdempotencyExpiration: courier.String("1785312000"),
+			XIdempotencyExpiration: courier.String("604800"),
 		},
 	)
 	if err != nil {

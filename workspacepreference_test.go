@@ -35,7 +35,7 @@ func TestWorkspacePreferenceNewWithOptionalParams(t *testing.T) {
 			RoutingOptions:   []shared.ChannelClassification{shared.ChannelClassificationDirectMessage},
 		},
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-		XIdempotencyExpiration: courier.String("1785312000"),
+		XIdempotencyExpiration: courier.String("604800"),
 	})
 	if err != nil {
 		var apierr *courier.Error
@@ -164,7 +164,7 @@ func TestWorkspacePreferencePublishWithOptionalParams(t *testing.T) {
 			Heading:     courier.String("Notification Preferences"),
 		},
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-		XIdempotencyExpiration: courier.String("1785312000"),
+		XIdempotencyExpiration: courier.String("604800"),
 	})
 	if err != nil {
 		var apierr *courier.Error

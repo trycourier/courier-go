@@ -110,7 +110,7 @@ func TestJourneyNewWithOptionalParams(t *testing.T) {
 			State:            courier.JourneyStateDraft,
 		},
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-		XIdempotencyExpiration: courier.String("1785312000"),
+		XIdempotencyExpiration: courier.String("604800"),
 	})
 	if err != nil {
 		var apierr *courier.Error
@@ -219,7 +219,7 @@ func TestJourneyCancelWithOptionalParams(t *testing.T) {
 			},
 		},
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-		XIdempotencyExpiration: courier.String("1785312000"),
+		XIdempotencyExpiration: courier.String("604800"),
 	})
 	if err != nil {
 		var apierr *courier.Error
@@ -258,7 +258,7 @@ func TestJourneyInvokeWithOptionalParams(t *testing.T) {
 				UserID: courier.String("user-123"),
 			},
 			IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-			XIdempotencyExpiration: courier.String("1785312000"),
+			XIdempotencyExpiration: courier.String("604800"),
 		},
 	)
 	if err != nil {
@@ -314,7 +314,7 @@ func TestJourneyPublishWithOptionalParams(t *testing.T) {
 				Version: courier.String("v321669910225"),
 			},
 			IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-			XIdempotencyExpiration: courier.String("1785312000"),
+			XIdempotencyExpiration: courier.String("604800"),
 		},
 	)
 	if err != nil {
