@@ -40,7 +40,7 @@ func TestNotificationPreviewRunNewWithOptionalParams(t *testing.T) {
 				TemplateVersion: courier.String("draft"),
 			},
 			IdempotencyKey:         courier.String("order-ORD-456-user-123"),
-			XIdempotencyExpiration: courier.String("1785312000"),
+			XIdempotencyExpiration: courier.String("604800"),
 		},
 	)
 	if err != nil {
