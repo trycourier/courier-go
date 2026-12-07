@@ -456,7 +456,7 @@ func (r ElementalActionNodeParam) MarshalJSON() (data []byte, err error) {
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalActionNodeWithType struct {
 	// Any of "action".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -484,7 +484,7 @@ func (r ElementalActionNodeWithType) ToParam() ElementalActionNodeWithTypeParam 
 
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalActionNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalActionNodeParam
 }
 
@@ -675,7 +675,7 @@ func (r ElementalChannelNodeParam) MarshalJSON() (data []byte, err error) {
 // for more details.
 type ElementalChannelNodeWithType struct {
 	// Any of "channel".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -712,7 +712,7 @@ func (r ElementalChannelNodeWithType) ToParam() ElementalChannelNodeWithTypePara
 // [control flow docs](https://www.courier.com/docs/platform/content/elemental/control-flow/)
 // for more details.
 type ElementalChannelNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalChannelNodeParam
 }
 
@@ -898,7 +898,7 @@ func (r ElementalDividerNodeParam) MarshalJSON() (data []byte, err error) {
 // Renders a dividing line between elements.
 type ElementalDividerNodeWithType struct {
 	// Any of "divider".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -926,7 +926,7 @@ func (r ElementalDividerNodeWithType) ToParam() ElementalDividerNodeWithTypePara
 
 // Renders a dividing line between elements.
 type ElementalDividerNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalDividerNodeParam
 }
 
@@ -999,7 +999,7 @@ func (r ElementalHTMLNodeParam) MarshalJSON() (data []byte, err error) {
 // produces no blocks.
 type ElementalHTMLNodeWithType struct {
 	// Any of "html".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -1029,7 +1029,7 @@ func (r ElementalHTMLNodeWithType) ToParam() ElementalHTMLNodeWithTypeParam {
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 type ElementalHTMLNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalHTMLNodeParam
 }
 
@@ -1124,7 +1124,7 @@ func (r ElementalImageNodeParam) MarshalJSON() (data []byte, err error) {
 // Used to embed an image into the notification.
 type ElementalImageNodeWithType struct {
 	// Any of "image".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -1152,7 +1152,7 @@ func (r ElementalImageNodeWithType) ToParam() ElementalImageNodeWithTypeParam {
 
 // Used to embed an image into the notification.
 type ElementalImageNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalImageNodeParam
 }
 
@@ -1347,7 +1347,7 @@ func (r ElementalListNodeParam) MarshalJSON() (data []byte, err error) {
 // `list-item`. Lists nest up to 5 levels deep.
 type ElementalListNodeWithType struct {
 	// Any of "list".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -1376,7 +1376,7 @@ func (r ElementalListNodeWithType) ToParam() ElementalListNodeWithTypeParam {
 // Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
 // `list-item`. Lists nest up to 5 levels deep.
 type ElementalListNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalListNodeParam
 }
 
@@ -1456,7 +1456,7 @@ func (r *ElementalMetaNodeParam) UnmarshalJSON(data []byte) error {
 // in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNodeWithType struct {
 	// Any of "meta".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -1488,7 +1488,7 @@ func (r ElementalMetaNodeWithType) ToParam() ElementalMetaNodeWithTypeParam {
 // elements, meta does not support `if`. For a conditional subject, use Handlebars
 // in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalMetaNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalMetaNodeParam
 }
 
@@ -1710,35 +1710,64 @@ func (r ElementalNodeUnion) ToParam() ElementalNodeUnionParam {
 	return param.Override[ElementalNodeUnionParam](json.RawMessage(r.RawJSON()))
 }
 
-func ElementalNodeParamOfElementalImageNodeWithType(src string) ElementalNodeUnionParam {
+func ElementalNodeParamOfElementalTextNodeWithType(type_ string) ElementalNodeUnionParam {
+	var variant ElementalTextNodeWithTypeParam
+	variant.Type = type_
+	return ElementalNodeUnionParam{OfElementalTextNodeWithType: &variant}
+}
+
+func ElementalNodeParamOfElementalMetaNodeWithType(type_ string) ElementalNodeUnionParam {
+	var variant ElementalMetaNodeWithTypeParam
+	variant.Type = type_
+	return ElementalNodeUnionParam{OfElementalMetaNodeWithType: &variant}
+}
+
+func ElementalNodeParamOfElementalChannelNodeWithType(type_ string) ElementalNodeUnionParam {
+	var variant ElementalChannelNodeWithTypeParam
+	variant.Type = type_
+	return ElementalNodeUnionParam{OfElementalChannelNodeWithType: &variant}
+}
+
+func ElementalNodeParamOfElementalImageNodeWithType(src string, type_ string) ElementalNodeUnionParam {
 	var variant ElementalImageNodeWithTypeParam
 	variant.Src = src
+	variant.Type = type_
 	return ElementalNodeUnionParam{OfElementalImageNodeWithType: &variant}
 }
 
-func ElementalNodeParamOfElementalActionNodeWithType(content string, href string) ElementalNodeUnionParam {
+func ElementalNodeParamOfElementalActionNodeWithType(content string, href string, type_ string) ElementalNodeUnionParam {
 	var variant ElementalActionNodeWithTypeParam
 	variant.Content = content
 	variant.Href = href
+	variant.Type = type_
 	return ElementalNodeUnionParam{OfElementalActionNodeWithType: &variant}
 }
 
-func ElementalNodeParamOfElementalQuoteNodeWithType(content string) ElementalNodeUnionParam {
+func ElementalNodeParamOfElementalDividerNodeWithType(type_ string) ElementalNodeUnionParam {
+	var variant ElementalDividerNodeWithTypeParam
+	variant.Type = type_
+	return ElementalNodeUnionParam{OfElementalDividerNodeWithType: &variant}
+}
+
+func ElementalNodeParamOfElementalQuoteNodeWithType(content string, type_ string) ElementalNodeUnionParam {
 	var variant ElementalQuoteNodeWithTypeParam
 	variant.Content = content
+	variant.Type = type_
 	return ElementalNodeUnionParam{OfElementalQuoteNodeWithType: &variant}
 }
 
-func ElementalNodeParamOfElementalListNodeWithType(elements []ElementalListItemNodeParam, listType string) ElementalNodeUnionParam {
+func ElementalNodeParamOfElementalListNodeWithType(elements []ElementalListItemNodeParam, listType string, type_ string) ElementalNodeUnionParam {
 	var variant ElementalListNodeWithTypeParam
 	variant.Elements = elements
 	variant.ListType = listType
+	variant.Type = type_
 	return ElementalNodeUnionParam{OfElementalListNodeWithType: &variant}
 }
 
-func ElementalNodeParamOfElementalHTMLNodeWithType(content string) ElementalNodeUnionParam {
+func ElementalNodeParamOfElementalHTMLNodeWithType(content string, type_ string) ElementalNodeUnionParam {
 	var variant ElementalHTMLNodeWithTypeParam
 	variant.Content = content
+	variant.Type = type_
 	return ElementalNodeUnionParam{OfElementalHTMLNodeWithType: &variant}
 }
 
@@ -2435,7 +2464,7 @@ func (r ElementalNodeNonChannelUnion) ToParam() ElementalNodeNonChannelUnionPara
 // Represents a body of text to be rendered inside of the notification.
 type ElementalNodeNonChannelObject struct {
 	// Any of "text".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2458,7 +2487,7 @@ func (r *ElementalNodeNonChannelObject) UnmarshalJSON(data []byte) error {
 // in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalNodeNonChannelObject2 struct {
 	// Any of "meta".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2477,7 +2506,7 @@ func (r *ElementalNodeNonChannelObject2) UnmarshalJSON(data []byte) error {
 // Used to embed an image into the notification.
 type ElementalNodeNonChannelObject3 struct {
 	// Any of "image".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2496,7 +2525,7 @@ func (r *ElementalNodeNonChannelObject3) UnmarshalJSON(data []byte) error {
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalNodeNonChannelObject4 struct {
 	// Any of "action".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2515,7 +2544,7 @@ func (r *ElementalNodeNonChannelObject4) UnmarshalJSON(data []byte) error {
 // Renders a dividing line between elements.
 type ElementalNodeNonChannelObject5 struct {
 	// Any of "divider".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2534,7 +2563,7 @@ func (r *ElementalNodeNonChannelObject5) UnmarshalJSON(data []byte) error {
 // Renders a quote block.
 type ElementalNodeNonChannelObject6 struct {
 	// Any of "quote".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2554,7 +2583,7 @@ func (r *ElementalNodeNonChannelObject6) UnmarshalJSON(data []byte) error {
 // `list-item`. Lists nest up to 5 levels deep.
 type ElementalNodeNonChannelObject7 struct {
 	// Any of "list".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2575,7 +2604,7 @@ func (r *ElementalNodeNonChannelObject7) UnmarshalJSON(data []byte) error {
 // produces no blocks.
 type ElementalNodeNonChannelObject8 struct {
 	// Any of "html".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -2591,35 +2620,58 @@ func (r *ElementalNodeNonChannelObject8) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject3(src string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject(type_ string) ElementalNodeNonChannelUnionParam {
+	var variant ElementalNodeNonChannelObjectParam
+	variant.Type = type_
+	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject: &variant}
+}
+
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject2(type_ string) ElementalNodeNonChannelUnionParam {
+	var variant ElementalNodeNonChannelObject2Param
+	variant.Type = type_
+	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject2: &variant}
+}
+
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject3(src string, type_ string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject3Param
 	variant.Src = src
+	variant.Type = type_
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject3: &variant}
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject4(content string, href string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject4(content string, href string, type_ string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject4Param
 	variant.Content = content
 	variant.Href = href
+	variant.Type = type_
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject4: &variant}
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject6(content string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject5(type_ string) ElementalNodeNonChannelUnionParam {
+	var variant ElementalNodeNonChannelObject5Param
+	variant.Type = type_
+	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject5: &variant}
+}
+
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject6(content string, type_ string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject6Param
 	variant.Content = content
+	variant.Type = type_
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject6: &variant}
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject7(elements []ElementalListItemNodeParam, listType string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject7(elements []ElementalListItemNodeParam, listType string, type_ string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject7Param
 	variant.Elements = elements
 	variant.ListType = listType
+	variant.Type = type_
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject7: &variant}
 }
 
-func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject8(content string) ElementalNodeNonChannelUnionParam {
+func ElementalNodeNonChannelParamOfElementalNodeNonChannelObject8(content string, type_ string) ElementalNodeNonChannelUnionParam {
 	var variant ElementalNodeNonChannelObject8Param
 	variant.Content = content
+	variant.Type = type_
 	return ElementalNodeNonChannelUnionParam{OfElementalNodeNonChannelObject8: &variant}
 }
 
@@ -3077,7 +3129,7 @@ func (u ElementalNodeNonChannelUnionParam) GetLocales() LocalesParam {
 
 // Represents a body of text to be rendered inside of the notification.
 type ElementalNodeNonChannelObjectParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalTextNodeParam
 }
 
@@ -3095,7 +3147,7 @@ func (r ElementalNodeNonChannelObjectParam) MarshalJSON() (data []byte, err erro
 // elements, meta does not support `if`. For a conditional subject, use Handlebars
 // in `title`, for example `{{#if data.isUrgent}}Urgent{{else}}Update{{/if}}`.
 type ElementalNodeNonChannelObject2Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalMetaNodeParam
 }
 
@@ -3109,7 +3161,7 @@ func (r ElementalNodeNonChannelObject2Param) MarshalJSON() (data []byte, err err
 
 // Used to embed an image into the notification.
 type ElementalNodeNonChannelObject3Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalImageNodeParam
 }
 
@@ -3123,7 +3175,7 @@ func (r ElementalNodeNonChannelObject3Param) MarshalJSON() (data []byte, err err
 
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalNodeNonChannelObject4Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalActionNodeParam
 }
 
@@ -3137,7 +3189,7 @@ func (r ElementalNodeNonChannelObject4Param) MarshalJSON() (data []byte, err err
 
 // Renders a dividing line between elements.
 type ElementalNodeNonChannelObject5Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalDividerNodeParam
 }
 
@@ -3151,7 +3203,7 @@ func (r ElementalNodeNonChannelObject5Param) MarshalJSON() (data []byte, err err
 
 // Renders a quote block.
 type ElementalNodeNonChannelObject6Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalQuoteNodeParam
 }
 
@@ -3166,7 +3218,7 @@ func (r ElementalNodeNonChannelObject6Param) MarshalJSON() (data []byte, err err
 // Renders an ordered (numbered) or unordered (bulleted) list. Each child is a
 // `list-item`. Lists nest up to 5 levels deep.
 type ElementalNodeNonChannelObject7Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalListNodeParam
 }
 
@@ -3182,7 +3234,7 @@ func (r ElementalNodeNonChannelObject7Param) MarshalJSON() (data []byte, err err
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 type ElementalNodeNonChannelObject8Param struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalHTMLNodeParam
 }
 
@@ -3279,7 +3331,7 @@ func (r ElementalQuoteNodeParam) MarshalJSON() (data []byte, err error) {
 // Renders a quote block.
 type ElementalQuoteNodeWithType struct {
 	// Any of "quote".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -3307,7 +3359,7 @@ func (r ElementalQuoteNodeWithType) ToParam() ElementalQuoteNodeWithTypeParam {
 
 // Renders a quote block.
 type ElementalQuoteNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalQuoteNodeParam
 }
 
@@ -3553,7 +3605,7 @@ func (r ElementalTextNodeParam) MarshalJSON() (data []byte, err error) {
 // Represents a body of text to be rendered inside of the notification.
 type ElementalTextNodeWithType struct {
 	// Any of "text".
-	Type string `json:"type"`
+	Type string `json:"type" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -3581,7 +3633,7 @@ func (r ElementalTextNodeWithType) ToParam() ElementalTextNodeWithTypeParam {
 
 // Represents a body of text to be rendered inside of the notification.
 type ElementalTextNodeWithTypeParam struct {
-	Type string `json:"type,omitzero"`
+	Type string `json:"type,omitzero" api:"required"`
 	ElementalTextNodeParam
 }
 
