@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.45.0](https://github.com/trycourier/courier-go/compare/v4.44.3...v4.45.0) (2026-12-07)
+
+
+### Features
+
+* **api:** accept automation step conditions, Elemental text runs, typed audience values and JSON Patch values ([#237](https://github.com/trycourier/courier-go/issues/237)) ([8c7da61](https://github.com/trycourier/courier-go/commit/8c7da617f4f27c14bb512fd9f60a54765e2ec327))
+
+
+### Bug Fixes
+
+* **agent-tools:** keep slash ids in one path segment, drop null and empty query values, refuse misplaced arguments ([#233](https://github.com/trycourier/courier-go/issues/233)) ([87a8284](https://github.com/trycourier/courier-go/commit/87a8284fe89afe52944c9a4091034568fa86fefd))
+* **api:** drop `if` from ElementalMetaNode [C-23114] ([#235](https://github.com/trycourier/courier-go/issues/235)) ([749c36c](https://github.com/trycourier/courier-go/commit/749c36c59937665ac95c2343b03a8724b17f7cf3))
+* **api:** tenant template published_at is null for a never-published draft [C-23174] ([#236](https://github.com/trycourier/courier-go/issues/236)) ([4a2f042](https://github.com/trycourier/courier-go/commit/4a2f042d4caa878f11c012cc97104b9101f36904))
+
 ## [4.44.3](https://github.com/trycourier/courier-go/compare/v4.44.2...v4.44.3) (2026-12-03)
 
 
