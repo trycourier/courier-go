@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.45.1](https://github.com/trycourier/courier-go/compare/v4.45.0...v4.45.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **api:** require type on every Elemental node in requests ([#240](https://github.com/trycourier/courier-go/issues/240)) ([876adc7](https://github.com/trycourier/courier-go/commit/876adc7a3b59c2160a5e94be5c00c3a14a53a67d))
+
+
+### Documentation
+
+* **api:** correct wait_period and x-idempotency-expiration descriptions ([#241](https://github.com/trycourier/courier-go/issues/241)) ([b1be1b8](https://github.com/trycourier/courier-go/commit/b1be1b8d7321140c96c2d562b1d3f245dae51a17))
+* **api:** re-adding a list subscriber keeps their preferences ([#238](https://github.com/trycourier/courier-go/issues/238)) ([2d8e1c7](https://github.com/trycourier/courier-go/commit/2d8e1c71746b5d46769b82038d0ff4323ac81798))
+
 ## [4.45.0](https://github.com/trycourier/courier-go/compare/v4.44.3...v4.45.0) (2026-12-07)
 
 
