@@ -42,7 +42,9 @@ func NewMessageService(opts ...option.RequestOption) (r MessageService) {
 }
 
 // Returns a sent message's status, recipient, event, and per-provider delivery
-// detail, with timestamps for enqueued, sent, delivered, opened, and clicked.
+// detail, with timestamps for enqueued, sent, delivered, opened, and clicked. A
+// message held by `delay` returns 404 until it is sent. To stop one, pass the
+// `requestId` the send returned to the cancel endpoint.
 func (r *MessageService) Get(ctx context.Context, messageID string, opts ...option.RequestOption) (res *MessageGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if messageID == "" {

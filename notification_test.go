@@ -122,6 +122,7 @@ func TestNotificationListWithOptionalParams(t *testing.T) {
 	_, err := client.Notifications.List(context.TODO(), courier.NotificationListParams{
 		Cursor:  courier.String("cursor"),
 		EventID: courier.String("event_id"),
+		Limit:   courier.Int(1),
 		Notes:   courier.Bool(true),
 		Tags:    courier.String("tags"),
 	})

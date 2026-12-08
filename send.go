@@ -94,7 +94,10 @@ func (r *SendMessageParams) UnmarshalJSON(data []byte) error {
 // The message property has the following primary top-level properties. They define
 // the destination and content of the message.
 type SendMessageParamsMessage struct {
-	BrandID     param.Opt[string]                   `json:"brand_id,omitzero"`
+	BrandID param.Opt[string] `json:"brand_id,omitzero"`
+	// The template to send: a workspace template's id or alias. To send a tenant's own
+	// version of a template, use `tenant/<template_id>` (the word `tenant` is literal)
+	// and set the tenant in `context.tenant_id`.
 	Template    param.Opt[string]                   `json:"template,omitzero"`
 	Data        map[string]any                      `json:"data,omitzero"`
 	Delay       SendMessageParamsMessageDelay       `json:"delay,omitzero"`

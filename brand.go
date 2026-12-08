@@ -1016,6 +1016,9 @@ func (r *BrandUpdateParams) UnmarshalJSON(data []byte) error {
 type BrandListParams struct {
 	// A unique identifier that allows for fetching the next set of brands.
 	Cursor param.Opt[string] `query:"cursor,omitzero" json:"-"`
+	// The number of brands to return per page. Defaults to 100, which is also the
+	// maximum.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }
 
