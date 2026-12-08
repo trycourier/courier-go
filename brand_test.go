@@ -282,6 +282,7 @@ func TestBrandListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Brands.List(context.TODO(), courier.BrandListParams{
 		Cursor: courier.String("cursor"),
+		Limit:  courier.Int(1),
 	})
 	if err != nil {
 		var apierr *courier.Error

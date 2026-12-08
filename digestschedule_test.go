@@ -31,7 +31,7 @@ func TestDigestScheduleListInstancesWithOptionalParams(t *testing.T) {
 		"schedule_id",
 		courier.DigestScheduleListInstancesParams{
 			Cursor: courier.String("cursor"),
-			Limit:  courier.Int(100),
+			Limit:  courier.Int(1),
 		},
 	)
 	if err != nil {

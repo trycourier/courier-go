@@ -99,7 +99,7 @@ func TestTenantListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Tenants.List(context.TODO(), courier.TenantListParams{
 		Cursor:         courier.String("cursor"),
-		Limit:          courier.Int(0),
+		Limit:          courier.Int(1),
 		ParentTenantID: courier.String("parent_tenant_id"),
 	})
 	if err != nil {

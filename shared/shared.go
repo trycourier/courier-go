@@ -1515,60 +1515,52 @@ type ElementalNodeUnion struct {
 	// [ElementalActionNodeWithType], [ElementalDividerNodeWithType],
 	// [ElementalQuoteNodeWithType], [ElementalListNodeWithType],
 	// [ElementalHTMLNodeWithType].
-	If    string `json:"if"`
-	Loop  string `json:"loop"`
-	Ref   string `json:"ref"`
-	Align string `json:"align"`
-	// This field is from variant [ElementalTextNodeWithType].
-	Bold    string `json:"bold"`
-	Color   string `json:"color"`
-	Content string `json:"content"`
+	If              string `json:"if"`
+	Loop            string `json:"loop"`
+	Ref             string `json:"ref"`
+	Align           string `json:"align"`
+	BackgroundColor string `json:"background_color"`
+	BorderColor     string `json:"border_color"`
+	BorderSize      string `json:"border_size"`
+	Content         string `json:"content"`
 	// This field is a union of [[]ElementalTextContent],
 	// [[]ElementalNodeNonChannelUnion], [[]ElementalListItemNode]
 	Elements ElementalNodeUnionElements `json:"elements"`
 	FontSize string                     `json:"font_size"`
 	// This field is from variant [ElementalTextNodeWithType].
-	Format string `json:"format"`
-	// This field is from variant [ElementalTextNodeWithType].
-	Italic     string `json:"italic"`
+	Format     string `json:"format"`
 	LineHeight string `json:"line_height"`
 	// This field is from variant [ElementalTextNodeWithType].
 	Locales Locales `json:"locales"`
-	// This field is from variant [ElementalTextNodeWithType].
-	Strikethrough string `json:"strikethrough"`
+	Padding string  `json:"padding"`
 	// This field is from variant [ElementalTextNodeWithType].
 	TextStyle TextStyle `json:"text_style"`
-	// This field is from variant [ElementalTextNodeWithType].
-	Underline string `json:"underline"`
-	Type      string `json:"type"`
+	Type      string    `json:"type"`
 	// This field is from variant [ElementalMetaNodeWithType].
 	Title string `json:"title"`
 	// This field is from variant [ElementalChannelNodeWithType].
 	Channel string `json:"channel"`
 	// This field is from variant [ElementalChannelNodeWithType].
 	FontFamily string `json:"font_family"`
-	Padding    string `json:"padding"`
 	// This field is from variant [ElementalChannelNodeWithType].
 	Raw map[string]any `json:"raw"`
 	// This field is from variant [ElementalImageNodeWithType].
 	Src string `json:"src"`
 	// This field is from variant [ElementalImageNodeWithType].
-	AltText     string `json:"alt_text"`
-	BorderColor string `json:"border_color"`
-	BorderSize  string `json:"border_size"`
-	Href        string `json:"href"`
+	AltText string `json:"alt_text"`
+	Href    string `json:"href"`
 	// This field is from variant [ElementalImageNodeWithType].
 	Width string `json:"width"`
 	// This field is from variant [ElementalActionNodeWithType].
 	ActionID string `json:"action_id"`
-	// This field is from variant [ElementalActionNodeWithType].
-	BackgroundColor string `json:"background_color"`
 	// This field is from variant [ElementalActionNodeWithType].
 	BorderRadius string `json:"border_radius"`
 	// This field is from variant [ElementalActionNodeWithType].
 	DisableTracking bool `json:"disable_tracking"`
 	// This field is from variant [ElementalActionNodeWithType].
 	Style string `json:"style"`
+	// This field is from variant [ElementalDividerNodeWithType].
+	Color string `json:"color"`
 	// This field is from variant [ElementalListNodeWithType].
 	ListType string `json:"list_type"`
 	// This field is from variant [ElementalListNodeWithType].
@@ -1581,35 +1573,31 @@ type ElementalNodeUnion struct {
 		Loop            respjson.Field
 		Ref             respjson.Field
 		Align           respjson.Field
-		Bold            respjson.Field
-		Color           respjson.Field
+		BackgroundColor respjson.Field
+		BorderColor     respjson.Field
+		BorderSize      respjson.Field
 		Content         respjson.Field
 		Elements        respjson.Field
 		FontSize        respjson.Field
 		Format          respjson.Field
-		Italic          respjson.Field
 		LineHeight      respjson.Field
 		Locales         respjson.Field
-		Strikethrough   respjson.Field
+		Padding         respjson.Field
 		TextStyle       respjson.Field
-		Underline       respjson.Field
 		Type            respjson.Field
 		Title           respjson.Field
 		Channel         respjson.Field
 		FontFamily      respjson.Field
-		Padding         respjson.Field
 		Raw             respjson.Field
 		Src             respjson.Field
 		AltText         respjson.Field
-		BorderColor     respjson.Field
-		BorderSize      respjson.Field
 		Href            respjson.Field
 		Width           respjson.Field
 		ActionID        respjson.Field
-		BackgroundColor respjson.Field
 		BorderRadius    respjson.Field
 		DisableTracking respjson.Field
 		Style           respjson.Field
+		Color           respjson.Field
 		ListType        respjson.Field
 		ImgHref         respjson.Field
 		ImgSrc          respjson.Field
@@ -1826,41 +1814,9 @@ func (u *ElementalNodeUnionParam) asAny() any {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetBold() *string {
-	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Bold.Valid() {
-		return &vt.Bold.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeUnionParam) GetFormat() *string {
 	if vt := u.OfElementalTextNodeWithType; vt != nil {
 		return &vt.Format
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetItalic() *string {
-	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Italic.Valid() {
-		return &vt.Italic.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetStrikethrough() *string {
-	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Strikethrough.Valid() {
-		return &vt.Strikethrough.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetUnderline() *string {
-	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Underline.Valid() {
-		return &vt.Underline.Value
 	}
 	return nil
 }
@@ -1930,14 +1886,6 @@ func (u ElementalNodeUnionParam) GetActionID() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetBackgroundColor() *string {
-	if vt := u.OfElementalActionNodeWithType; vt != nil && vt.BackgroundColor.Valid() {
-		return &vt.BackgroundColor.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeUnionParam) GetBorderRadius() *string {
 	if vt := u.OfElementalActionNodeWithType; vt != nil && vt.BorderRadius.Valid() {
 		return &vt.BorderRadius.Value
@@ -1957,6 +1905,14 @@ func (u ElementalNodeUnionParam) GetDisableTracking() *bool {
 func (u ElementalNodeUnionParam) GetStyle() *string {
 	if vt := u.OfElementalActionNodeWithType; vt != nil {
 		return &vt.Style
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetColor() *string {
+	if vt := u.OfElementalDividerNodeWithType; vt != nil && vt.Color.Valid() {
+		return &vt.Color.Value
 	}
 	return nil
 }
@@ -2070,11 +2026,35 @@ func (u ElementalNodeUnionParam) GetAlign() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetColor() *string {
-	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Color.Valid() {
-		return &vt.Color.Value
-	} else if vt := u.OfElementalDividerNodeWithType; vt != nil && vt.Color.Valid() {
-		return &vt.Color.Value
+func (u ElementalNodeUnionParam) GetBackgroundColor() *string {
+	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.BackgroundColor.Valid() {
+		return &vt.BackgroundColor.Value
+	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.BackgroundColor.Valid() {
+		return &vt.BackgroundColor.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetBorderColor() *string {
+	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetBorderSize() *string {
+	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
+	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
+	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
 	}
 	return nil
 }
@@ -2124,6 +2104,22 @@ func (u ElementalNodeUnionParam) GetLineHeight() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeUnionParam) GetPadding() *string {
+	if vt := u.OfElementalTextNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalChannelNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeUnionParam) GetTextStyle() *string {
 	if vt := u.OfElementalTextNodeWithType; vt != nil {
 		return (*string)(&vt.TextStyle)
@@ -2153,40 +2149,6 @@ func (u ElementalNodeUnionParam) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfElementalHTMLNodeWithType; vt != nil {
 		return (*string)(&vt.Type)
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetPadding() *string {
-	if vt := u.OfElementalChannelNodeWithType; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	} else if vt := u.OfElementalImageNodeWithType; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	} else if vt := u.OfElementalListNodeWithType; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetBorderColor() *string {
-	if vt := u.OfElementalImageNodeWithType; vt != nil && vt.BorderColor.Valid() {
-		return &vt.BorderColor.Value
-	} else if vt := u.OfElementalQuoteNodeWithType; vt != nil && vt.BorderColor.Valid() {
-		return &vt.BorderColor.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeUnionParam) GetBorderSize() *string {
-	if vt := u.OfElementalImageNodeWithType; vt != nil && vt.BorderSize.Valid() {
-		return &vt.BorderSize.Value
-	} else if vt := u.OfElementalActionNodeWithType; vt != nil && vt.BorderSize.Valid() {
-		return &vt.BorderSize.Value
 	}
 	return nil
 }
@@ -2285,53 +2247,45 @@ type ElementalNodeNonChannelUnion struct {
 	// [ElementalNodeNonChannelObject3], [ElementalNodeNonChannelObject4],
 	// [ElementalNodeNonChannelObject5], [ElementalNodeNonChannelObject6],
 	// [ElementalNodeNonChannelObject7], [ElementalNodeNonChannelObject8].
-	If    string `json:"if"`
-	Loop  string `json:"loop"`
-	Ref   string `json:"ref"`
-	Align string `json:"align"`
-	// This field is from variant [ElementalNodeNonChannelObject].
-	Bold    string `json:"bold"`
-	Color   string `json:"color"`
-	Content string `json:"content"`
+	If              string `json:"if"`
+	Loop            string `json:"loop"`
+	Ref             string `json:"ref"`
+	Align           string `json:"align"`
+	BackgroundColor string `json:"background_color"`
+	BorderColor     string `json:"border_color"`
+	BorderSize      string `json:"border_size"`
+	Content         string `json:"content"`
 	// This field is a union of [[]ElementalTextContent], [[]ElementalListItemNode]
 	Elements ElementalNodeNonChannelUnionElements `json:"elements"`
 	FontSize string                               `json:"font_size"`
 	// This field is from variant [ElementalNodeNonChannelObject].
-	Format string `json:"format"`
-	// This field is from variant [ElementalNodeNonChannelObject].
-	Italic     string `json:"italic"`
+	Format     string `json:"format"`
 	LineHeight string `json:"line_height"`
 	// This field is from variant [ElementalNodeNonChannelObject].
 	Locales Locales `json:"locales"`
-	// This field is from variant [ElementalNodeNonChannelObject].
-	Strikethrough string `json:"strikethrough"`
+	Padding string  `json:"padding"`
 	// This field is from variant [ElementalNodeNonChannelObject].
 	TextStyle TextStyle `json:"text_style"`
-	// This field is from variant [ElementalNodeNonChannelObject].
-	Underline string `json:"underline"`
-	Type      string `json:"type"`
+	Type      string    `json:"type"`
 	// This field is from variant [ElementalNodeNonChannelObject2].
 	Title string `json:"title"`
 	// This field is from variant [ElementalNodeNonChannelObject3].
 	Src string `json:"src"`
 	// This field is from variant [ElementalNodeNonChannelObject3].
-	AltText     string `json:"alt_text"`
-	BorderColor string `json:"border_color"`
-	BorderSize  string `json:"border_size"`
-	Href        string `json:"href"`
-	Padding     string `json:"padding"`
+	AltText string `json:"alt_text"`
+	Href    string `json:"href"`
 	// This field is from variant [ElementalNodeNonChannelObject3].
 	Width string `json:"width"`
 	// This field is from variant [ElementalNodeNonChannelObject4].
 	ActionID string `json:"action_id"`
-	// This field is from variant [ElementalNodeNonChannelObject4].
-	BackgroundColor string `json:"background_color"`
 	// This field is from variant [ElementalNodeNonChannelObject4].
 	BorderRadius string `json:"border_radius"`
 	// This field is from variant [ElementalNodeNonChannelObject4].
 	DisableTracking bool `json:"disable_tracking"`
 	// This field is from variant [ElementalNodeNonChannelObject4].
 	Style string `json:"style"`
+	// This field is from variant [ElementalNodeNonChannelObject5].
+	Color string `json:"color"`
 	// This field is from variant [ElementalNodeNonChannelObject7].
 	ListType string `json:"list_type"`
 	// This field is from variant [ElementalNodeNonChannelObject7].
@@ -2344,32 +2298,28 @@ type ElementalNodeNonChannelUnion struct {
 		Loop            respjson.Field
 		Ref             respjson.Field
 		Align           respjson.Field
-		Bold            respjson.Field
-		Color           respjson.Field
+		BackgroundColor respjson.Field
+		BorderColor     respjson.Field
+		BorderSize      respjson.Field
 		Content         respjson.Field
 		Elements        respjson.Field
 		FontSize        respjson.Field
 		Format          respjson.Field
-		Italic          respjson.Field
 		LineHeight      respjson.Field
 		Locales         respjson.Field
-		Strikethrough   respjson.Field
+		Padding         respjson.Field
 		TextStyle       respjson.Field
-		Underline       respjson.Field
 		Type            respjson.Field
 		Title           respjson.Field
 		Src             respjson.Field
 		AltText         respjson.Field
-		BorderColor     respjson.Field
-		BorderSize      respjson.Field
 		Href            respjson.Field
-		Padding         respjson.Field
 		Width           respjson.Field
 		ActionID        respjson.Field
-		BackgroundColor respjson.Field
 		BorderRadius    respjson.Field
 		DisableTracking respjson.Field
 		Style           respjson.Field
+		Color           respjson.Field
 		ListType        respjson.Field
 		ImgHref         respjson.Field
 		ImgSrc          respjson.Field
@@ -2726,41 +2676,9 @@ func (u *ElementalNodeNonChannelUnionParam) asAny() any {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetBold() *string {
-	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Bold.Valid() {
-		return &vt.Bold.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetFormat() *string {
 	if vt := u.OfElementalNodeNonChannelObject; vt != nil {
 		return &vt.Format
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetItalic() *string {
-	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Italic.Valid() {
-		return &vt.Italic.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetStrikethrough() *string {
-	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Strikethrough.Valid() {
-		return &vt.Strikethrough.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetUnderline() *string {
-	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Underline.Valid() {
-		return &vt.Underline.Value
 	}
 	return nil
 }
@@ -2806,14 +2724,6 @@ func (u ElementalNodeNonChannelUnionParam) GetActionID() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetBackgroundColor() *string {
-	if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.BackgroundColor.Valid() {
-		return &vt.BackgroundColor.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetBorderRadius() *string {
 	if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.BorderRadius.Valid() {
 		return &vt.BorderRadius.Value
@@ -2833,6 +2743,14 @@ func (u ElementalNodeNonChannelUnionParam) GetDisableTracking() *bool {
 func (u ElementalNodeNonChannelUnionParam) GetStyle() *string {
 	if vt := u.OfElementalNodeNonChannelObject4; vt != nil {
 		return &vt.Style
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetColor() *string {
+	if vt := u.OfElementalNodeNonChannelObject5; vt != nil && vt.Color.Valid() {
+		return &vt.Color.Value
 	}
 	return nil
 }
@@ -2940,11 +2858,35 @@ func (u ElementalNodeNonChannelUnionParam) GetAlign() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetColor() *string {
-	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Color.Valid() {
-		return &vt.Color.Value
-	} else if vt := u.OfElementalNodeNonChannelObject5; vt != nil && vt.Color.Valid() {
-		return &vt.Color.Value
+func (u ElementalNodeNonChannelUnionParam) GetBackgroundColor() *string {
+	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.BackgroundColor.Valid() {
+		return &vt.BackgroundColor.Value
+	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.BackgroundColor.Valid() {
+		return &vt.BackgroundColor.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetBorderColor() *string {
+	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	} else if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.BorderColor.Valid() {
+		return &vt.BorderColor.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetBorderSize() *string {
+	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
+	} else if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
+	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.BorderSize.Valid() {
+		return &vt.BorderSize.Value
 	}
 	return nil
 }
@@ -2990,6 +2932,20 @@ func (u ElementalNodeNonChannelUnionParam) GetLineHeight() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ElementalNodeNonChannelUnionParam) GetPadding() *string {
+	if vt := u.OfElementalNodeNonChannelObject; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.Padding.Valid() {
+		return &vt.Padding.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetTextStyle() *string {
 	if vt := u.OfElementalNodeNonChannelObject; vt != nil {
 		return (*string)(&vt.TextStyle)
@@ -3022,43 +2978,11 @@ func (u ElementalNodeNonChannelUnionParam) GetType() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetBorderColor() *string {
-	if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.BorderColor.Valid() {
-		return &vt.BorderColor.Value
-	} else if vt := u.OfElementalNodeNonChannelObject6; vt != nil && vt.BorderColor.Valid() {
-		return &vt.BorderColor.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetBorderSize() *string {
-	if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.BorderSize.Valid() {
-		return &vt.BorderSize.Value
-	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.BorderSize.Valid() {
-		return &vt.BorderSize.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u ElementalNodeNonChannelUnionParam) GetHref() *string {
 	if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.Href.Valid() {
 		return &vt.Href.Value
 	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil {
 		return (*string)(&vt.Href)
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ElementalNodeNonChannelUnionParam) GetPadding() *string {
-	if vt := u.OfElementalNodeNonChannelObject3; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	} else if vt := u.OfElementalNodeNonChannelObject4; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
-	} else if vt := u.OfElementalNodeNonChannelObject7; vt != nil && vt.Padding.Valid() {
-		return &vt.Padding.Value
 	}
 	return nil
 }
@@ -3266,7 +3190,7 @@ type ElementalQuoteNode struct {
 	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
 	// for more details.
 	Locales Locales `json:"locales" api:"nullable"`
-	// Any of "text", "h1", "h2", "subtext".
+	// Any of "text", "h1", "h2", "h3", "subtext".
 	TextStyle TextStyle `json:"text_style"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3488,10 +3412,12 @@ type ElementalTextNode struct {
 	//
 	// Any of "left", "center", "right".
 	Align string `json:"align"`
-	// Apply bold to the text
-	Bold string `json:"bold" api:"nullable"`
-	// Specifies the color of text. Can be any valid css color value
-	Color string `json:"color" api:"nullable"`
+	// A background color for the text block. Any valid CSS color value.
+	BackgroundColor string `json:"background_color" api:"nullable"`
+	// A border color for the text block. Any valid CSS color value.
+	BorderColor string `json:"border_color" api:"nullable"`
+	// The border width for the text block, e.g. `1px`.
+	BorderSize string `json:"border_size" api:"nullable"`
 	// The text content displayed in the notification. Either this field must be
 	// specified, or the elements field
 	Content string `json:"content"`
@@ -3504,8 +3430,6 @@ type ElementalTextNode struct {
 	FontSize string `json:"font_size" api:"nullable"`
 	// Any of "markdown".
 	Format string `json:"format" api:"nullable"`
-	// Apply italics to the text
-	Italic string `json:"italic" api:"nullable"`
 	// CSS line height for this text block, as a px value or a unitless multiplier,
 	// e.g. `24px` or `1.5`. Email only.
 	LineHeight string `json:"line_height" api:"nullable"`
@@ -3513,31 +3437,28 @@ type ElementalTextNode struct {
 	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
 	// for more details.
 	Locales Locales `json:"locales" api:"nullable"`
-	// Apply a strike through the text
-	Strikethrough string `json:"strikethrough" api:"nullable"`
+	// CSS padding for the text block, e.g. `8px 16px`.
+	Padding string `json:"padding" api:"nullable"`
 	// Allows the text to be rendered as a heading level.
 	//
-	// Any of "text", "h1", "h2", "subtext".
+	// Any of "text", "h1", "h2", "h3", "subtext".
 	TextStyle TextStyle `json:"text_style" api:"nullable"`
-	// Apply an underline to the text
-	Underline string `json:"underline" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Align         respjson.Field
-		Bold          respjson.Field
-		Color         respjson.Field
-		Content       respjson.Field
-		Elements      respjson.Field
-		FontSize      respjson.Field
-		Format        respjson.Field
-		Italic        respjson.Field
-		LineHeight    respjson.Field
-		Locales       respjson.Field
-		Strikethrough respjson.Field
-		TextStyle     respjson.Field
-		Underline     respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		Align           respjson.Field
+		BackgroundColor respjson.Field
+		BorderColor     respjson.Field
+		BorderSize      respjson.Field
+		Content         respjson.Field
+		Elements        respjson.Field
+		FontSize        respjson.Field
+		Format          respjson.Field
+		LineHeight      respjson.Field
+		Locales         respjson.Field
+		Padding         respjson.Field
+		TextStyle       respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 	ElementalBaseNode
 }
@@ -3561,10 +3482,12 @@ func (r ElementalTextNode) ToParam() ElementalTextNodeParam {
 type ElementalTextNodeParam struct {
 	// Text alignment.
 	Align string `json:"align,omitzero"`
-	// Apply bold to the text
-	Bold param.Opt[string] `json:"bold,omitzero"`
-	// Specifies the color of text. Can be any valid css color value
-	Color param.Opt[string] `json:"color,omitzero"`
+	// A background color for the text block. Any valid CSS color value.
+	BackgroundColor param.Opt[string] `json:"background_color,omitzero"`
+	// A border color for the text block. Any valid CSS color value.
+	BorderColor param.Opt[string] `json:"border_color,omitzero"`
+	// The border width for the text block, e.g. `1px`.
+	BorderSize param.Opt[string] `json:"border_size,omitzero"`
 	// The text content displayed in the notification. Either this field must be
 	// specified, or the elements field
 	Content param.Opt[string] `json:"content,omitzero"`
@@ -3576,8 +3499,6 @@ type ElementalTextNodeParam struct {
 	// `text_style` preset. Email only.
 	FontSize param.Opt[string] `json:"font_size,omitzero"`
 	Format   string            `json:"format,omitzero"`
-	// Apply italics to the text
-	Italic param.Opt[string] `json:"italic,omitzero"`
 	// CSS line height for this text block, as a px value or a unitless multiplier,
 	// e.g. `24px` or `1.5`. Email only.
 	LineHeight param.Opt[string] `json:"line_height,omitzero"`
@@ -3585,12 +3506,10 @@ type ElementalTextNodeParam struct {
 	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
 	// for more details.
 	Locales LocalesParam `json:"locales,omitzero"`
-	// Apply a strike through the text
-	Strikethrough param.Opt[string] `json:"strikethrough,omitzero"`
+	// CSS padding for the text block, e.g. `8px 16px`.
+	Padding param.Opt[string] `json:"padding,omitzero"`
 	// Allows the text to be rendered as a heading level.
 	TextStyle TextStyle `json:"text_style,omitzero"`
-	// Apply an underline to the text
-	Underline param.Opt[string] `json:"underline,omitzero"`
 	ElementalBaseNodeParam
 }
 
@@ -3932,7 +3851,8 @@ type MessageChannels map[string]Channel
 type MessageChannelsParam map[string]ChannelParam
 
 type MessageContext struct {
-	// Tenant id used to load brand/default preferences/context.
+	// Tenant id used to load brand/default preferences/context. Also selects the
+	// tenant whose template a `tenant/<template_id>` send renders.
 	TenantID string `json:"tenant_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -3958,7 +3878,8 @@ func (r MessageContext) ToParam() MessageContextParam {
 }
 
 type MessageContextParam struct {
-	// Tenant id used to load brand/default preferences/context.
+	// Tenant id used to load brand/default preferences/context. Also selects the
+	// tenant whose template a `tenant/<template_id>` send renders.
 	TenantID param.Opt[string] `json:"tenant_id,omitzero"`
 	paramObj
 }
@@ -4860,6 +4781,7 @@ const (
 	TextStyleText    TextStyle = "text"
 	TextStyleH1      TextStyle = "h1"
 	TextStyleH2      TextStyle = "h2"
+	TextStyleH3      TextStyle = "h3"
 	TextStyleSubtext TextStyle = "subtext"
 )
 

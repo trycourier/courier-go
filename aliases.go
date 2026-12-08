@@ -823,6 +823,9 @@ const TextStyleH1 = shared.TextStyleH1
 // Equals "h2"
 const TextStyleH2 = shared.TextStyleH2
 
+// Equals "h3"
+const TextStyleH3 = shared.TextStyleH3
+
 // Equals "subtext"
 const TextStyleSubtext = shared.TextStyleSubtext
 
