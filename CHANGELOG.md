@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.45.2](https://github.com/trycourier/courier-go/compare/v4.45.1...v4.45.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **api:** accept full alignment on text elements ([#244](https://github.com/trycourier/courier-go/issues/244)) ([5ac99f7](https://github.com/trycourier/courier-go/commit/5ac99f70d31878d7f206a2babce732b4787a0d08))
+* **api:** match text element fields and list limits to what the API accepts ([#242](https://github.com/trycourier/courier-go/issues/242)) ([be83b5b](https://github.com/trycourier/courier-go/commit/be83b5bb0760bf05d58167d94588de3060c20dc2))
+
 ## [4.45.1](https://github.com/trycourier/courier-go/compare/v4.45.0...v4.45.1) (2026-12-07)
 
 
