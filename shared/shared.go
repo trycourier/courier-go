@@ -3410,7 +3410,7 @@ func (r *ElementalTextContentParam) UnmarshalJSON(data []byte) error {
 type ElementalTextNode struct {
 	// Text alignment.
 	//
-	// Any of "left", "center", "right".
+	// Any of "left", "center", "right", "full".
 	Align string `json:"align"`
 	// A background color for the text block. Any valid CSS color value.
 	BackgroundColor string `json:"background_color" api:"nullable"`
