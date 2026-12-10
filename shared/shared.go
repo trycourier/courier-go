@@ -3302,7 +3302,10 @@ type ElementalTextContent struct {
 	Type ElementalTextContentType `json:"type" api:"required"`
 	// Alternate text for an `img`.
 	AltText string `json:"alt_text"`
-	Bold    bool   `json:"bold"`
+	// CSS background color behind the run's text, such as `#FFF59D`. Use a hex,
+	// `rgb()`, `hsl()`, or named color. Applies to email.
+	BackgroundColor string `json:"background_color"`
+	Bold            bool   `json:"bold"`
 	// CSS color of the run's text.
 	Color string `json:"color"`
 	// The run's text. Required for `string` and `link`.
@@ -3326,6 +3329,7 @@ type ElementalTextContent struct {
 	JSON struct {
 		Type            respjson.Field
 		AltText         respjson.Field
+		BackgroundColor respjson.Field
 		Bold            respjson.Field
 		Color           respjson.Field
 		Content         respjson.Field
@@ -3375,7 +3379,10 @@ type ElementalTextContentParam struct {
 	Type ElementalTextContentType `json:"type,omitzero" api:"required"`
 	// Alternate text for an `img`.
 	AltText param.Opt[string] `json:"alt_text,omitzero"`
-	Bold    param.Opt[bool]   `json:"bold,omitzero"`
+	// CSS background color behind the run's text, such as `#FFF59D`. Use a hex,
+	// `rgb()`, `hsl()`, or named color. Applies to email.
+	BackgroundColor param.Opt[string] `json:"background_color,omitzero"`
+	Bold            param.Opt[bool]   `json:"bold,omitzero"`
 	// CSS color of the run's text.
 	Color param.Opt[string] `json:"color,omitzero"`
 	// The run's text. Required for `string` and `link`.
