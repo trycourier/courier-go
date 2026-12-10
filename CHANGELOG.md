@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.46.0](https://github.com/trycourier/courier-go/compare/v4.45.2...v4.46.0) (2026-12-10)
+
+
+### Features
+
+* **api:** add background_color to Elemental text runs ([#245](https://github.com/trycourier/courier-go/issues/245)) ([ca34ac2](https://github.com/trycourier/courier-go/commit/ca34ac200dc230e3c90ffc0fc26df83ea00f1cee))
+
 ## [4.45.2](https://github.com/trycourier/courier-go/compare/v4.45.1...v4.45.2) (2026-12-08)
 
 
