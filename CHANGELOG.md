@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.46.1](https://github.com/trycourier/courier-go/compare/v4.46.0...v4.46.1) (2026-12-11)
+
+
+### Documentation
+
+* **api:** describe Handlebars variables by content scope on Elemental fields ([#247](https://github.com/trycourier/courier-go/issues/247)) ([41a2c3c](https://github.com/trycourier/courier-go/commit/41a2c3c3bbaaba171ce818bda844a1902b8ff958))
+
 ## [4.46.0](https://github.com/trycourier/courier-go/compare/v4.45.2...v4.46.0) (2026-12-10)
 
 
