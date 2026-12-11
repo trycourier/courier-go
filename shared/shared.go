@@ -321,9 +321,17 @@ func (r *ChannelPreferenceParam) UnmarshalJSON(data []byte) error {
 
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalActionNode struct {
-	// The text content of the action shown to the user.
+	// The text content of the action shown to the user. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content string `json:"content" api:"required"`
-	// The target URL of the action.
+	// The target URL of the action. Supports Handlebars, resolved the same way as
+	// `content`.
 	Href string `json:"href" api:"required"`
 	// A unique id used to identify the action when it is executed.
 	ActionID string `json:"action_id" api:"nullable"`
@@ -402,9 +410,17 @@ func (r ElementalActionNode) ToParam() ElementalActionNodeParam {
 
 // Allows the user to execute an action. Can be a button or a link.
 type ElementalActionNodeParam struct {
-	// The text content of the action shown to the user.
+	// The text content of the action shown to the user. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content string `json:"content" api:"required"`
-	// The target URL of the action.
+	// The target URL of the action. Supports Handlebars, resolved the same way as
+	// `content`.
 	Href string `json:"href" api:"required"`
 	// A unique id used to identify the action when it is executed.
 	ActionID param.Opt[string] `json:"action_id,omitzero"`
@@ -734,7 +750,9 @@ type ElementalContent struct {
 	// `{{data.name}}` renders as an empty string. Templates saved in Design Studio are
 	// `strict`. When omitted, the content is `default`. A write that replaces a
 	// template's content resets it to `default` unless the request sends `scope`
-	// again.
+	// again. Under `default`, the `tenant` namespace and built-in values such as
+	// `{{recipient}}` aren't on the root either, so `{{tenant.name}}` renders empty.
+	// Reach the tenant with `{{path "tenant.name"}}` there.
 	//
 	// Any of "default", "strict".
 	Scope ElementalContentScope `json:"scope"`
@@ -769,7 +787,9 @@ func (r ElementalContent) ToParam() ElementalContentParam {
 // `{{data.name}}` renders as an empty string. Templates saved in Design Studio are
 // `strict`. When omitted, the content is `default`. A write that replaces a
 // template's content resets it to `default` unless the request sends `scope`
-// again.
+// again. Under `default`, the `tenant` namespace and built-in values such as
+// `{{recipient}}` aren't on the root either, so `{{tenant.name}}` renders empty.
+// Reach the tenant with `{{path "tenant.name"}}` there.
 type ElementalContentScope string
 
 const (
@@ -788,7 +808,9 @@ type ElementalContentParam struct {
 	// `{{data.name}}` renders as an empty string. Templates saved in Design Studio are
 	// `strict`. When omitted, the content is `default`. A write that replaces a
 	// template's content resets it to `default` unless the request sends `scope`
-	// again.
+	// again. Under `default`, the `tenant` namespace and built-in values such as
+	// `{{recipient}}` aren't on the root either, so `{{tenant.name}}` renders empty.
+	// Reach the tenant with `{{path "tenant.name"}}` there.
 	//
 	// Any of "default", "strict".
 	Scope ElementalContentScope `json:"scope,omitzero"`
@@ -942,7 +964,14 @@ func (r ElementalDividerNodeWithTypeParam) MarshalJSON() (data []byte, err error
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 type ElementalHTMLNode struct {
-	// Raw HTML string to render inside the notification.
+	// Raw HTML string to render inside the notification. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content string `json:"content" api:"required"`
 	// Region specific content. See
 	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
@@ -977,7 +1006,14 @@ func (r ElementalHTMLNode) ToParam() ElementalHTMLNodeParam {
 // node is turned into output only for the email channel; for other channels it
 // produces no blocks.
 type ElementalHTMLNodeParam struct {
-	// Raw HTML string to render inside the notification.
+	// Raw HTML string to render inside the notification. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content string `json:"content" api:"required"`
 	// Region specific content. See
 	// [locales docs](https://www.courier.com/docs/platform/content/elemental/locales/)
@@ -1398,7 +1434,14 @@ type ElementalMetaNode struct {
 	Loop     string   `json:"loop" api:"nullable"`
 	Ref      string   `json:"ref" api:"nullable"`
 	// The title to be displayed by supported channels. For example, the email subject.
-	// Supports Handlebars, which is how to make it conditional.
+	// Supports Handlebars. How a variable resolves depends on the content's `scope`.
+	// Under `strict`, which every notification template uses, write `{{data.name}}`,
+	// `{{profile.email}}`, `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`,
+	// because a bare `{{name}}` renders as an empty string. Under `default`, which
+	// inline `message.content` and tenant templates use when `scope` is left out,
+	// `{{name}}` reads the send's `data` and `{{data.name}}` renders as an empty
+	// string. Block helpers such as `{{#if ...}}` and partials work under both, which
+	// is how to make the title conditional.
 	Title string `json:"title" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1435,7 +1478,14 @@ type ElementalMetaNodeParam struct {
 	Loop param.Opt[string] `json:"loop,omitzero"`
 	Ref  param.Opt[string] `json:"ref,omitzero"`
 	// The title to be displayed by supported channels. For example, the email subject.
-	// Supports Handlebars, which is how to make it conditional.
+	// Supports Handlebars. How a variable resolves depends on the content's `scope`.
+	// Under `strict`, which every notification template uses, write `{{data.name}}`,
+	// `{{profile.email}}`, `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`,
+	// because a bare `{{name}}` renders as an empty string. Under `default`, which
+	// inline `message.content` and tenant templates use when `scope` is left out,
+	// `{{name}}` reads the send's `data` and `{{data.name}}` renders as an empty
+	// string. Block helpers such as `{{#if ...}}` and partials work under both, which
+	// is how to make the title conditional.
 	Title    param.Opt[string] `json:"title,omitzero"`
 	Channels []string          `json:"channels,omitzero"`
 	paramObj
@@ -3172,7 +3222,14 @@ func (r ElementalNodeNonChannelObject8Param) MarshalJSON() (data []byte, err err
 
 // Renders a quote block.
 type ElementalQuoteNode struct {
-	// The text value of the quote.
+	// The text value of the quote. Supports Handlebars. How a variable resolves
+	// depends on the content's `scope`. Under `strict`, which every notification
+	// template uses, write `{{data.name}}`, `{{profile.email}}`, `{{tenant.name}}`, or
+	// `{{$.item.name}}` inside a `loop`, because a bare `{{name}}` renders as an empty
+	// string. Under `default`, which inline `message.content` and tenant templates use
+	// when `scope` is left out, `{{name}}` reads the send's `data` and `{{data.name}}`
+	// renders as an empty string. Block helpers such as `{{#if ...}}` and partials
+	// work under both.
 	Content string `json:"content" api:"required"`
 	// Alignment of the quote.
 	//
@@ -3224,7 +3281,14 @@ func (r ElementalQuoteNode) ToParam() ElementalQuoteNodeParam {
 
 // Renders a quote block.
 type ElementalQuoteNodeParam struct {
-	// The text value of the quote.
+	// The text value of the quote. Supports Handlebars. How a variable resolves
+	// depends on the content's `scope`. Under `strict`, which every notification
+	// template uses, write `{{data.name}}`, `{{profile.email}}`, `{{tenant.name}}`, or
+	// `{{$.item.name}}` inside a `loop`, because a bare `{{name}}` renders as an empty
+	// string. Under `default`, which inline `message.content` and tenant templates use
+	// when `scope` is left out, `{{name}}` reads the send's `data` and `{{data.name}}`
+	// renders as an empty string. Block helpers such as `{{#if ...}}` and partials
+	// work under both.
 	Content string `json:"content" api:"required"`
 	// Alignment of the quote.
 	Align Alignment `json:"align,omitzero"`
@@ -3308,7 +3372,14 @@ type ElementalTextContent struct {
 	Bold            bool   `json:"bold"`
 	// CSS color of the run's text.
 	Color string `json:"color"`
-	// The run's text. Required for `string` and `link`.
+	// The run's text. Required for `string` and `link`. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content string `json:"content"`
 	// Turns off click tracking for a `link` or `img`.
 	DisableTracking bool `json:"disable_tracking"`
@@ -3316,7 +3387,8 @@ type ElementalTextContent struct {
 	FontSize string `json:"font_size"`
 	// CSS background color behind the run's text.
 	Highlight string `json:"highlight"`
-	// The URL a `link` (required) or an `img` opens.
+	// The URL a `link` (required) or an `img` opens. Supports Handlebars, resolved the
+	// same way as `content`.
 	Href   string `json:"href"`
 	Italic bool   `json:"italic"`
 	// The image URL. Required for `img`.
@@ -3385,7 +3457,14 @@ type ElementalTextContentParam struct {
 	Bold            param.Opt[bool]   `json:"bold,omitzero"`
 	// CSS color of the run's text.
 	Color param.Opt[string] `json:"color,omitzero"`
-	// The run's text. Required for `string` and `link`.
+	// The run's text. Required for `string` and `link`. Supports Handlebars. How a
+	// variable resolves depends on the content's `scope`. Under `strict`, which every
+	// notification template uses, write `{{data.name}}`, `{{profile.email}}`,
+	// `{{tenant.name}}`, or `{{$.item.name}}` inside a `loop`, because a bare
+	// `{{name}}` renders as an empty string. Under `default`, which inline
+	// `message.content` and tenant templates use when `scope` is left out, `{{name}}`
+	// reads the send's `data` and `{{data.name}}` renders as an empty string. Block
+	// helpers such as `{{#if ...}}` and partials work under both.
 	Content param.Opt[string] `json:"content,omitzero"`
 	// Turns off click tracking for a `link` or `img`.
 	DisableTracking param.Opt[bool] `json:"disable_tracking,omitzero"`
@@ -3393,7 +3472,8 @@ type ElementalTextContentParam struct {
 	FontSize param.Opt[string] `json:"font_size,omitzero"`
 	// CSS background color behind the run's text.
 	Highlight param.Opt[string] `json:"highlight,omitzero"`
-	// The URL a `link` (required) or an `img` opens.
+	// The URL a `link` (required) or an `img` opens. Supports Handlebars, resolved the
+	// same way as `content`.
 	Href   param.Opt[string] `json:"href,omitzero"`
 	Italic param.Opt[bool]   `json:"italic,omitzero"`
 	// The image URL. Required for `img`.
@@ -3426,7 +3506,14 @@ type ElementalTextNode struct {
 	// The border width for the text block, e.g. `1px`.
 	BorderSize string `json:"border_size" api:"nullable"`
 	// The text content displayed in the notification. Either this field must be
-	// specified, or the elements field
+	// specified, or the elements field. Supports Handlebars. How a variable resolves
+	// depends on the content's `scope`. Under `strict`, which every notification
+	// template uses, write `{{data.name}}`, `{{profile.email}}`, `{{tenant.name}}`, or
+	// `{{$.item.name}}` inside a `loop`, because a bare `{{name}}` renders as an empty
+	// string. Under `default`, which inline `message.content` and tenant templates use
+	// when `scope` is left out, `{{name}}` reads the send's `data` and `{{data.name}}`
+	// renders as an empty string. Block helpers such as `{{#if ...}}` and partials
+	// work under both.
 	Content string `json:"content"`
 	// The text as inline runs (string, link and img), each with its own styling. Set
 	// this, `content`, or both. When both are set, Courier uses `elements` and ignores
@@ -3496,7 +3583,14 @@ type ElementalTextNodeParam struct {
 	// The border width for the text block, e.g. `1px`.
 	BorderSize param.Opt[string] `json:"border_size,omitzero"`
 	// The text content displayed in the notification. Either this field must be
-	// specified, or the elements field
+	// specified, or the elements field. Supports Handlebars. How a variable resolves
+	// depends on the content's `scope`. Under `strict`, which every notification
+	// template uses, write `{{data.name}}`, `{{profile.email}}`, `{{tenant.name}}`, or
+	// `{{$.item.name}}` inside a `loop`, because a bare `{{name}}` renders as an empty
+	// string. Under `default`, which inline `message.content` and tenant templates use
+	// when `scope` is left out, `{{name}}` reads the send's `data` and `{{data.name}}`
+	// renders as an empty string. Block helpers such as `{{#if ...}}` and partials
+	// work under both.
 	Content param.Opt[string] `json:"content,omitzero"`
 	// The text as inline runs (string, link and img), each with its own styling. Set
 	// this, `content`, or both. When both are set, Courier uses `elements` and ignores
@@ -3798,7 +3892,8 @@ type Locales map[string]Locale
 // One element's content for one locale. Set the fields of the element being
 // localized: `content` for text, quote and html, `title` for meta, `href` and
 // `src` for action and image, and `elements` or `raw` for channel, list and
-// list-item.
+// list-item. Handlebars in these overrides resolves the same way as in the
+// underlying field, following the content's `scope`.
 type Locale struct {
 	Content string `json:"content" api:"nullable"`
 	// The elements to render for this locale instead of the element's own.
@@ -3832,7 +3927,8 @@ type LocalesParam map[string]LocaleParam
 // One element's content for one locale. Set the fields of the element being
 // localized: `content` for text, quote and html, `title` for meta, `href` and
 // `src` for action and image, and `elements` or `raw` for channel, list and
-// list-item.
+// list-item. Handlebars in these overrides resolves the same way as in the
+// underlying field, following the content's `scope`.
 type LocaleParam struct {
 	Content param.Opt[string] `json:"content,omitzero"`
 	Href    param.Opt[string] `json:"href,omitzero"`

@@ -206,7 +206,9 @@ type ElementalContent = shared.ElementalContent
 // `{{data.name}}` renders as an empty string. Templates saved in Design Studio are
 // `strict`. When omitted, the content is `default`. A write that replaces a
 // template's content resets it to `default` unless the request sends `scope`
-// again.
+// again. Under `default`, the `tenant` namespace and built-in values such as
+// `{{recipient}}` aren't on the root either, so `{{tenant.name}}` renders empty.
+// Reach the tenant with `{{path "tenant.name"}}` there.
 //
 // This is an alias to an internal type.
 type ElementalContentScope = shared.ElementalContentScope
@@ -625,7 +627,8 @@ type Locales = shared.Locales
 // One element's content for one locale. Set the fields of the element being
 // localized: `content` for text, quote and html, `title` for meta, `href` and
 // `src` for action and image, and `elements` or `raw` for channel, list and
-// list-item.
+// list-item. Handlebars in these overrides resolves the same way as in the
+// underlying field, following the content's `scope`.
 //
 // This is an alias to an internal type.
 type Locale = shared.Locale
@@ -640,7 +643,8 @@ type LocalesParam = shared.LocalesParam
 // One element's content for one locale. Set the fields of the element being
 // localized: `content` for text, quote and html, `title` for meta, `href` and
 // `src` for action and image, and `elements` or `raw` for channel, list and
-// list-item.
+// list-item. Handlebars in these overrides resolves the same way as in the
+// underlying field, following the content's `scope`.
 //
 // This is an alias to an internal type.
 type LocaleParam = shared.LocaleParam
