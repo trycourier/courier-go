@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.46.2](https://github.com/trycourier/courier-go/compare/v4.46.1...v4.46.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **api:** document the 409 when another save changed the draft [C-23367] ([#249](https://github.com/trycourier/courier-go/issues/249)) ([e2860ad](https://github.com/trycourier/courier-go/commit/e2860ad7f14bfdfa95bf4a6ce706606365e04a87))
+
 ## [4.46.1](https://github.com/trycourier/courier-go/compare/v4.46.0...v4.46.1) (2026-12-11)
 
 
