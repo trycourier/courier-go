@@ -34,10 +34,10 @@ fmt.Println(response.RequestID)
 ## Key rules
 
 - Use `routing.method: "single"` (fallback chain) unless the user explicitly asks for parallel delivery (`"all"`).
-- Use `client.Profiles.Create()` for partial profile updates (it merges). Use `client.Profiles.Replace()` only when fully replacing all profile data.
+- Use `client.Profiles.New()` for partial profile updates (it merges). Use `client.Profiles.Replace()` only when fully replacing all profile data.
 - Test and production use different API keys from the same workspace. Always confirm which environment before sending.
-- For transactional sends (OTP, orders, billing), pass an `Idempotency-Key` header via `option.WithHeader()` to prevent duplicates.
-- Bulk sends are a 3-step flow: `client.Bulk.Create()` → `client.Bulk.AddUsers()` → `client.Bulk.Run()`.
+- For transactional sends (OTP, orders, billing), set `IdempotencyKey` on the params (sent as the `Idempotency-Key` header) to prevent duplicates.
+- Bulk sends are a 3-step flow: `client.Bulk.NewJob()` → `client.Bulk.AddUsers()` → `client.Bulk.RunJob()`.
 - `RequestID` from a single-recipient send doubles as the `message_id`. For multi-recipient sends, each recipient gets a unique `message_id`.
 - Go uses typed structs for all params; use union wrappers like `SendMessageParamsMessageToUnion` for polymorphic fields.
 
@@ -45,10 +45,10 @@ fmt.Println(response.RequestID)
 
 - `Template` — notification template ID from the Courier dashboard
 - `Routing.Method` — `"single"` = try channels in order until one succeeds; `"all"` = send on every channel simultaneously
-- `TenantID` — multi-tenant context; affects brand and preference defaults for the message
-- `ListID` — send to all subscribers of a named list
-- `UserRecipientParam` — registered user whose profile has channel addresses
-- `EmailRecipientParam` / `PhoneNumberRecipientParam` — ad-hoc recipient (no stored profile needed)
+- `TenantID` (on `shared.UserRecipientParam`) — multi-tenant context; affects brand and preference defaults for the message
+- `ListID` (on `shared.ListRecipientParam`, set via `OfListRecipient`) — send to all subscribers of a named list
+- `shared.UserRecipientParam` — registered user whose profile has channel addresses (set `UserID`)
+- Ad-hoc recipients: set `Email` or `PhoneNumber` on `shared.UserRecipientParam` directly (no stored profile needed)
 
 ## More context
 
