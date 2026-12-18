@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.46.3](https://github.com/trycourier/courier-go/compare/v4.46.2...v4.46.3) (2026-12-18)
+
+
+### Documentation
+
+* **api:** list GPT-6.3 Astra in JourneyAINode model ids [C-23640] ([#251](https://github.com/trycourier/courier-go/issues/251)) ([b8bf6ec](https://github.com/trycourier/courier-go/commit/b8bf6ec07f4950a9aee5b30f35dfc3a84a62bd20))
+* name real methods and types in AGENTS.md ([#253](https://github.com/trycourier/courier-go/issues/253)) ([59ac360](https://github.com/trycourier/courier-go/commit/59ac3604f3c679f5b2eecc72209541edeeb8f6a8))
+
 ## [4.46.2](https://github.com/trycourier/courier-go/compare/v4.46.1...v4.46.2) (2026-12-15)
 
 
