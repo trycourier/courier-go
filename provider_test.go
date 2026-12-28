@@ -28,11 +28,11 @@ func TestProviderNewWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Providers.New(context.TODO(), courier.ProviderNewParams{
 		Provider: "sendgrid",
-		Alias:    courier.String("alias"),
+		Alias:    courier.String("sendgrid-marketing"),
 		Settings: map[string]any{
 			"api_key": "bar",
 		},
-		Title:                  courier.String("Production SendGrid"),
+		Title:                  courier.String("title"),
 		IdempotencyKey:         courier.String("order-ORD-456-user-123"),
 		XIdempotencyExpiration: courier.String("604800"),
 	})
@@ -86,11 +86,11 @@ func TestProviderUpdateWithOptionalParams(t *testing.T) {
 		"id",
 		courier.ProviderUpdateParams{
 			Provider: "sendgrid",
-			Alias:    courier.String("alias"),
+			Alias:    courier.String("sendgrid-marketing"),
 			Settings: map[string]any{
 				"api_key": "bar",
 			},
-			Title: courier.String("Production SendGrid"),
+			Title: courier.String("title"),
 		},
 	)
 	if err != nil {
@@ -169,9 +169,9 @@ func TestProviderPatch(t *testing.T) {
 		courier.ProviderPatchParams{
 			Patch: []courier.ProviderPatchParamsPatch{{
 				Op:    "replace",
-				Path:  "/title",
+				Path:  "/alias",
 				From:  courier.String("from"),
-				Value: "Production SendGrid",
+				Value: "sendgrid-marketing",
 			}, {
 				Op:    "replace",
 				Path:  "/settings/api_key",
