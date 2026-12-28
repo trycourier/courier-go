@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.46.4](https://github.com/trycourier/courier-go/compare/v4.46.3...v4.46.4) (2026-12-28)
+
+
+### Documentation
+
+* **api:** remove the provider title from the API reference ([#255](https://github.com/trycourier/courier-go/issues/255)) ([13278cf](https://github.com/trycourier/courier-go/commit/13278cf8cd3c448906cf1ff52c2ff3da38bef593))
+
 ## [4.46.3](https://github.com/trycourier/courier-go/compare/v4.46.2...v4.46.3) (2026-12-18)
 
 
